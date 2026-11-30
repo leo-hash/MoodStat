@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import moodstat.viewmodel.DailyReportViewModel;
+import moodstat.viewmodel.DebouncedTextWatcher;
 import moodstat.viewmodel.InputModel;
 
 /**
@@ -31,6 +33,7 @@ import moodstat.viewmodel.InputModel;
  * create an instance of this fragment.
  */
 public class InputFragment extends Fragment {
+    private static final String TAG = "InputFragment";
 
     // the fragment initialization parameters
     private static final String ARG_SLIDER_LABEL = "slider_label";
@@ -61,7 +64,7 @@ public class InputFragment extends Fragment {
      * this fragment using the provided parameters.
      *
      * @param sliderLabel displayed text over the slider
-     * @param listLabel displayed text over the list
+     * @param listLabel   displayed text over the list
      * @param nTextFields number of text fields
      * @return A new instance of fragment InputFragment.
      */
@@ -141,13 +144,13 @@ public class InputFragment extends Fragment {
     }
 
     @Override
-    public void onPause(){
+    public void onPause() {
         super.onPause();
         viewModel.saveReport();
     }
 
     @Override
-    public void onDestroyView(){
+    public void onDestroyView() {
         super.onDestroyView();
 
         slider = null;
@@ -155,13 +158,12 @@ public class InputFragment extends Fragment {
     }
 
 
-
-    private void updateUI(InputModel model){
+    private void updateUI(InputModel model) {
         slider.setValue(model.getSliderValue());
 
         List<InputModel.InputText> inputTexts = model.getTexts();
 
-        if(!inputTexts.isEmpty()) {
+        if (!inputTexts.isEmpty()) {
             inputContainer.removeAllViews();
             for (int i = 0; i < inputTexts.size(); i++) {
                 createNewTextField(i + 1, inputTexts.get(i));
@@ -173,7 +175,7 @@ public class InputFragment extends Fragment {
      *
      * @param i list index of new object
      */
-    public void createNewTextField(int i, InputModel.InputText text){
+    public void createNewTextField(int i, InputModel.InputText text) {
         int number = i + 1;
         TextView numberText = new TextView(requireContext());
         numberText.setText(number + ".");
@@ -184,28 +186,22 @@ public class InputFragment extends Fragment {
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT
                 );
-        params.setMargins(0, 8, 0 ,8 );
+        params.setMargins(0, 8, 0, 8);
 
         EditText newTextField = new EditText(requireContext());
         newTextField.setText(text.getText());
         newTextField.setLayoutParams(params);
-        newTextField.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void afterTextChanged(Editable s) {
-                if("mood".equals(inputType)){
-                    viewModel.getMood().getValue().addText(text);
-                }else {
-                    viewModel.getProductivity().getValue().addText(text);
-                }
 
+
+        newTextField.addTextChangedListener(new DebouncedTextWatcher(500, textChange -> {
+            text.setText(newTextField.getText().toString());
+
+            if ("mood".equals(inputType)) {
+                viewModel.getMood().getValue().addText(text);
+            } else {
+                viewModel.getProductivity().getValue().addText(text);
             }
-
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {}
-        });
+        }));
 
         LinearLayout labeledTextField = new LinearLayout(requireContext());
         labeledTextField.addView(numberText);
@@ -215,7 +211,7 @@ public class InputFragment extends Fragment {
         textInput.add(newTextField);
     }
 
-    public void setupLabels(View view){
+    public void setupLabels(View view) {
         TextView sliderLabelView = view.findViewById(R.id.sliderLabel);
         sliderLabelView.setText(mSliderLabel);
 
@@ -223,17 +219,17 @@ public class InputFragment extends Fragment {
         listLabelView.setText(mListLabel);
     }
 
-    public void setupInputFields(View view){
-        for (int i = 0; i < mNTextField ; i++){
+    public void setupInputFields(View view) {
+        for (int i = 0; i < mNTextField; i++) {
             createNewTextField(i, new InputModel.InputText(0, ""));
         }
     }
 
-    public void setupSlider(View view){
+    public void setupSlider(View view) {
         Slider slider = view.findViewById(R.id.slider);
 
         slider.addOnChangeListener((sliderView, value, fromUser) -> {
-            if(fromUser){
+            if (fromUser) {
                 if ("mood".equals(inputType)) {
                     viewModel.getMood().getValue().setSliderValue(value);
                 } else {
@@ -243,10 +239,10 @@ public class InputFragment extends Fragment {
         });
     }
 
-    public void setupAddButton(View view){
+    public void setupAddButton(View view) {
         Button addButton = view.findViewById(R.id.addButton);
 
-        addButton.setOnClickListener( v -> {
+        addButton.setOnClickListener(v -> {
             createNewTextField(mNTextField, new InputModel.InputText(0, ""));
             mNTextField++;
         });

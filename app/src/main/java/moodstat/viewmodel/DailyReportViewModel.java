@@ -72,8 +72,8 @@ public class DailyReportViewModel extends ViewModel {
 
     public void saveReport(){
         Log.d(TAG, "Try to save report");
-        Log.d(TAG, "Mood Input Data : " + mood);
-        Log.d(TAG, "Productivity Input Data : " + mood);
+        Log.d(TAG, "Mood Input Data : " + mood.getValue());
+        Log.d(TAG, "Productivity Input Data : " + productivity.getValue());
 
         getReportFromData();
 
@@ -113,7 +113,7 @@ public class DailyReportViewModel extends ViewModel {
 
 
         List<ProductivityTextEntity> prodTextEntities = new ArrayList<>();
-        for (InputModel.InputText text : mood.getValue().getTexts()){
+        for (InputModel.InputText text : productivity.getValue().getTexts()){
             prodTextEntities.add(
                     new ProductivityTextEntity(text.getDatabaseId(), text.getText())
             );

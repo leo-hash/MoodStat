@@ -1,5 +1,7 @@
 package moodstat.viewmodel;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 
 import java.util.ArrayList;
@@ -21,7 +23,7 @@ public class InputModel {
         this.sliderValue = sliderValue;
 
         if (entity != null ){
-            List<InputText> textList = Collections.emptyList();
+            List<InputText> textList = new ArrayList<>();
             for (T text : entity ){
                 textList.add(new InputText(text.getId(), text.getText()));
             }
@@ -37,9 +39,14 @@ public class InputModel {
      * @param newText
      */
     public void addText(InputText newText){
-        if( newText.text.isEmpty() ){ return;}
+        Log.d(TAG, "newText: " + newText);
+        if( newText.text.isEmpty() ){
+            Log.d(TAG, "Abort: Text empty. ");
+            return;
+        }
 
         if( newText.db_id == 0){
+            Log.d(TAG, "New Text, add to list ");
             // new text
             texts.add(newText);
             return;
@@ -48,13 +55,15 @@ public class InputModel {
         // Update Text
         for (InputText oldText: texts) {
             if( newText.db_id == oldText.db_id ){
+                Log.d(TAG, "Old Text, update ");
                 oldText = newText;
                 return;
             }
         }
 
-        // id == 0 but not in list
+        // id != 0 but not in list
         texts.add(newText);
+        Log.d(TAG, "Id != 0, but also not in list. Just add to list ...");
     }
 
     @NonNull
