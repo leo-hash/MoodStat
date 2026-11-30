@@ -6,7 +6,12 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
+import moodstat.database.entities.DailyReportEntity;
+import moodstat.database.entities.MoodTextEntity;
+import moodstat.database.entities.ProductivityTextEntity;
 import moodstat.database.relations.DailyReportWithText;
 import moodstat.repositories.DailyReportRepository;
 
@@ -23,7 +28,8 @@ public class DailyReportViewModel extends ViewModel {
 
     private LocalDate currentDate;
 
-    private DailyReportModel data = new DailyReportModel();
+    private MutableLiveData<InputModel> mood = new MutableLiveData<>(new InputModel());
+    private MutableLiveData<InputModel> productivity = new MutableLiveData<>(new InputModel());
     private DailyReportWithText report;
 
 
@@ -39,12 +45,11 @@ public class DailyReportViewModel extends ViewModel {
             report = reportData;
 
             if (report != null) {
-                data.setDataFromReport(report);
+                getDataFromReport(reportData);
 
             } else {
-//                TODO: should be maybe in DailyReportData.updateReportWithData()
-                report = new DailyReportWithText();
-                Log.d(TAG, "Report Empty, created new one");
+               report = new DailyReportWithText();
+               Log.d(TAG, "Report Empty, created new one");
             }
             Log.d(TAG, "Report: " + report);
         });
@@ -54,28 +59,23 @@ public class DailyReportViewModel extends ViewModel {
     public void loadReport(LocalDate date){
         repo.getReport(date, reportData ->{
             report = reportData;
-//            if (report != null) {
-                data.setDataFromReport(report);
-//            } else {
-                // TODO: handle null pointer, just creating a new object could send the wrong message
-                // maybe just let the exception happen, till better solution is found
-//                report = new DailyReportWithText();
-//            }
+            getDataFromReport(reportData);
         });
     }
 
     public void loadReport(long id){
         repo.getReport(id, reportData ->{
             report = reportData;
-            data.setDataFromReport(report);
+            getDataFromReport(reportData);
         });
     }
 
-    public  void saveReport(){
+    public void saveReport(){
         Log.d(TAG, "Try to save report");
-        Log.d(TAG, "DailyReportData (Frontend data): " + data);
+        Log.d(TAG, "Mood Input Data : " + mood);
+        Log.d(TAG, "Productivity Input Data : " + mood);
 
-        data.updateReportWithData(report);
+        getReportFromData();
 
         repo.saveReport(
                 report.dailyReport,
@@ -91,14 +91,76 @@ public class DailyReportViewModel extends ViewModel {
     }
 
 
+    private void getReportFromData(){
+        if (report.dailyReport == null){
+            report.dailyReport = new DailyReportEntity(
+                    mood.getValue().getSliderValue(),
+                    productivity.getValue().getSliderValue(),
+                    currentDate
+            );
+        } else {
+            report.dailyReport.moodValue = mood.getValue().getSliderValue();
+            report.dailyReport.productivityValue = productivity.getValue().getSliderValue();
+        }
+
+        List<MoodTextEntity> moodTextEntities = new ArrayList<>();
+        for (InputModel.InputText text : mood.getValue().getTexts()){
+            moodTextEntities.add(
+                    new MoodTextEntity(text.getDatabaseId(), text.getText())
+            );
+        }
+        report.moodTexts = moodTextEntities;
+
+
+        List<ProductivityTextEntity> prodTextEntities = new ArrayList<>();
+        for (InputModel.InputText text : mood.getValue().getTexts()){
+            prodTextEntities.add(
+                    new ProductivityTextEntity(text.getDatabaseId(), text.getText())
+            );
+        }
+        report.productivityTexts = prodTextEntities;
+
+
+
+    }
+
+
+    private void getDataFromReport(DailyReportWithText reportData){
+        InputModel moodModel = mood.getValue();
+        InputModel prodModel = productivity.getValue();
+
+        if(moodModel == null || prodModel == null){
+            Log.w(TAG, "Null Pointer: Not able to load InputModel from MutableLiveData<>(new InputModel())");
+            return;
+        }
+
+        moodModel.setDataFromTextEntity(
+                reportData.moodTexts,
+                reportData.dailyReport.moodValue
+        );
+
+        prodModel.setDataFromTextEntity(
+                reportData.productivityTexts,
+                reportData.dailyReport.productivityValue
+        );
+
+        mood.postValue(moodModel);
+        productivity.postValue(prodModel);
+    }
+
+
     //    ----- GETTER -----
 
     public LocalDate getCurrentDate() {
         return currentDate;
     }
 
-    public DailyReportModel getData(){
-        return data;
+    public MutableLiveData<InputModel> getMood() {
+        return mood;
+    }
+
+    public MutableLiveData<InputModel> getProductivity() {
+        return productivity;
     }
 
     //    ----- SETTER -----

@@ -19,10 +19,7 @@ public class DailyReportEntity {
     public float productivityValue;
     public LocalDate date;
 
-    public DailyReportEntity(
-            float moodValue,
-            float productivityValue,
-            LocalDate date){
+    public DailyReportEntity(float moodValue, float productivityValue, LocalDate date){
         this.moodValue = moodValue;
         this.productivityValue = productivityValue;
         this.date = date;

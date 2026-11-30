@@ -2,12 +2,12 @@ package moodstat.activities.daily_report;
 
 import android.os.Bundle;
 
-import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModelProvider;
 
-import android.util.Log;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,15 +19,11 @@ import android.widget.TextView;
 import com.example.moodstat.R;
 import com.google.android.material.slider.Slider;
 
-import java.text.SimpleDateFormat;
-import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Date;
-import java.util.Locale;
+import java.util.List;
 
-import moodstat.App;
 import moodstat.viewmodel.DailyReportViewModel;
-import moodstat.viewmodel.DailyReportViewModelFactory;
+import moodstat.viewmodel.InputModel;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -40,15 +36,20 @@ public class InputFragment extends Fragment {
     private static final String ARG_SLIDER_LABEL = "slider_label";
     private static final String ARG_LIST_LABEL = "list_label";
     private static final String ARG_N_TEXT_FIELDS = "nTextFields";
+    private static final String ARG_MODE = "mode";
 
     // parameter objects
     private String mSliderLabel;
     private String mListLabel;
     private Integer mNTextField;
-    private ArrayList<EditText> inputFields = new ArrayList<>();
-    private Float sliderValue = null;
+
+    // important ui elements
+    LinearLayout inputContainer;
+    private ArrayList<EditText> textInput = new ArrayList<>();
+    private Slider slider;
 
     private DailyReportViewModel viewModel;
+    private String inputType;
 
 
     public InputFragment() {
@@ -64,7 +65,10 @@ public class InputFragment extends Fragment {
      * @param nTextFields number of text fields
      * @return A new instance of fragment InputFragment.
      */
-    public static InputFragment newInstance(String sliderLabel, String listLabel, int nTextFields) {
+    public static InputFragment newInstance(String sliderLabel,
+                                            String listLabel,
+                                            int nTextFields,
+                                            String mode) {
         InputFragment fragment = new InputFragment();
 
         // retrieve arguments
@@ -72,6 +76,7 @@ public class InputFragment extends Fragment {
         args.putString(ARG_SLIDER_LABEL, sliderLabel);
         args.putString(ARG_LIST_LABEL, listLabel);
         args.putInt(ARG_N_TEXT_FIELDS, nTextFields);
+        args.putString(ARG_MODE, mode);
         fragment.setArguments(args);
 
         return fragment;
@@ -84,14 +89,12 @@ public class InputFragment extends Fragment {
             mSliderLabel = getArguments().getString(ARG_SLIDER_LABEL);
             mListLabel = getArguments().getString(ARG_LIST_LABEL);
             mNTextField = getArguments().getInt(ARG_N_TEXT_FIELDS);
+            inputType = getArguments().getString(ARG_MODE);
         }
 
-        // initialise viewModel
-        // TODO: maybe as parameter from activity, otherwise difficult to use saveBtn
-        App app = (App) requireActivity().getApplication();
-        DailyReportViewModelFactory factory = new DailyReportViewModelFactory(app.getRepo());
-        viewModel = new ViewModelProvider(requireActivity(), factory).get(DailyReportViewModel.class);
+        viewModel = new ViewModelProvider(requireActivity()).get(DailyReportViewModel.class);
     }
+
 
     @Override
     public View onCreateView(LayoutInflater inflater,
@@ -104,6 +107,8 @@ public class InputFragment extends Fragment {
                 false
         );
 
+        inputContainer = view.findViewById(R.id.inputContainer);
+
         setupLabels(view);
         setupInputFields(view);
         setupAddButton(view);
@@ -113,15 +118,25 @@ public class InputFragment extends Fragment {
     }
 
 
-
     @Override
     public void onViewCreated(View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        LocalDate today = LocalDate.now();
-        Slider slider = view.findViewById(R.id.slider);
+        slider = view.findViewById(R.id.slider);
 
-        slider.setValue(viewModel.getData().getMoodValue().getValue());
+        // set observer to listen for changes InputModel (ViewModel -> UI)
+        if ("mood".equals(inputType)) {
+            viewModel.getMood().observe(
+                    getViewLifecycleOwner(),
+                    this::updateUI
+            );
+        } else if ("prod".equals(inputType)) {
+            viewModel.getProductivity().observe(
+                    getViewLifecycleOwner(),
+                    this::updateUI
+            );
+        }
+
 
     }
 
@@ -131,12 +146,34 @@ public class InputFragment extends Fragment {
         viewModel.saveReport();
     }
 
+    @Override
+    public void onDestroyView(){
+        super.onDestroyView();
+
+        slider = null;
+        textInput = null;
+    }
+
+
+
+    private void updateUI(InputModel model){
+        slider.setValue(model.getSliderValue());
+
+        List<InputModel.InputText> inputTexts = model.getTexts();
+
+        if(!inputTexts.isEmpty()) {
+            inputContainer.removeAllViews();
+            for (int i = 0; i < inputTexts.size(); i++) {
+                createNewTextField(i + 1, inputTexts.get(i));
+            }
+        }
+    }
+
     /**
      *
      * @param i list index of new object
-     * @param parent The ViewGroup object which should contain the new text field
      */
-    public void createNewTextField(int i, ViewGroup parent){
+    public void createNewTextField(int i, InputModel.InputText text){
         int number = i + 1;
         TextView numberText = new TextView(requireContext());
         numberText.setText(number + ".");
@@ -150,14 +187,32 @@ public class InputFragment extends Fragment {
         params.setMargins(0, 8, 0 ,8 );
 
         EditText newTextField = new EditText(requireContext());
+        newTextField.setText(text.getText());
         newTextField.setLayoutParams(params);
+        newTextField.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void afterTextChanged(Editable s) {
+                if("mood".equals(inputType)){
+                    viewModel.getMood().getValue().addText(text);
+                }else {
+                    viewModel.getProductivity().getValue().addText(text);
+                }
+
+            }
+
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+        });
 
         LinearLayout labeledTextField = new LinearLayout(requireContext());
         labeledTextField.addView(numberText);
         labeledTextField.addView(newTextField);
 
-        parent.addView(labeledTextField);
-        inputFields.add(newTextField);
+        inputContainer.addView(labeledTextField);
+        textInput.add(newTextField);
     }
 
     public void setupLabels(View view){
@@ -169,10 +224,8 @@ public class InputFragment extends Fragment {
     }
 
     public void setupInputFields(View view){
-        LinearLayout inputContainer = view.findViewById(R.id.inputContainer);
-
         for (int i = 0; i < mNTextField ; i++){
-            createNewTextField(i, inputContainer);
+            createNewTextField(i, new InputModel.InputText(0, ""));
         }
     }
 
@@ -181,17 +234,20 @@ public class InputFragment extends Fragment {
 
         slider.addOnChangeListener((sliderView, value, fromUser) -> {
             if(fromUser){
-                viewModel.getData().setMoodValue(new MutableLiveData<>(slider.getValue()));
+                if ("mood".equals(inputType)) {
+                    viewModel.getMood().getValue().setSliderValue(value);
+                } else {
+                    viewModel.getProductivity().getValue().setSliderValue(value);
+                }
             }
         });
     }
 
     public void setupAddButton(View view){
-        LinearLayout inputContainer = view.findViewById(R.id.inputContainer);
         Button addButton = view.findViewById(R.id.addButton);
 
         addButton.setOnClickListener( v -> {
-            createNewTextField(mNTextField, inputContainer);
+            createNewTextField(mNTextField, new InputModel.InputText(0, ""));
             mNTextField++;
         });
     }
@@ -199,14 +255,11 @@ public class InputFragment extends Fragment {
     public ArrayList<String> getTextInputs() {
         ArrayList<String> results = new ArrayList<>();
 
-        for (EditText field : inputFields ) {
+        for (EditText field : textInput) {
             results.add(field.getText().toString());
         }
 
         return results;
     }
 
-    public float getSliderInputs(){
-        return sliderValue;
-    }
 }
