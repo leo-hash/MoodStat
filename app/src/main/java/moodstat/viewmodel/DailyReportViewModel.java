@@ -8,10 +8,13 @@ import androidx.lifecycle.ViewModel;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.BiFunction;
 
 import moodstat.database.entities.DailyReportEntity;
 import moodstat.database.entities.MoodTextEntity;
 import moodstat.database.entities.ProductivityTextEntity;
+import moodstat.database.entities.TextEntity;
 import moodstat.database.relations.DailyReportWithText;
 import moodstat.repositories.DailyReportRepository;
 
@@ -24,13 +27,11 @@ import moodstat.repositories.DailyReportRepository;
 public class DailyReportViewModel extends ViewModel {
     private static final String TAG = "ViewModel";
     private final DailyReportRepository repo;
-    private final MutableLiveData<Long> savedReportId = new MutableLiveData<>();
-
-    private LocalDate currentDate;
-
+    private DailyReportWithText report;
     private MutableLiveData<InputModel> mood = new MutableLiveData<>(new InputModel());
     private MutableLiveData<InputModel> productivity = new MutableLiveData<>(new InputModel());
-    private DailyReportWithText report;
+    private LocalDate currentDate;
+
 
 
     public DailyReportViewModel(DailyReportRepository repo){
@@ -82,7 +83,6 @@ public class DailyReportViewModel extends ViewModel {
                 report.moodTexts,
                 report.productivityTexts,
                 id -> {
-                    savedReportId.postValue(id);
                     report.dailyReport.id = id;
                 }
         );
@@ -90,38 +90,77 @@ public class DailyReportViewModel extends ViewModel {
 
     }
 
+    public void updateTexts(String inputType, InputModel.InputText text){
+        // Objects.requireNonNull throws early NullPointerException for easy error detection
+        // mood etc. shouldn't be null -> programming error
+        if ("mood".equals(inputType)){
+            Objects.requireNonNull(mood.getValue()).addText(text);
+
+        } else if ("prod".equals(inputType)) {
+            Objects.requireNonNull(productivity.getValue()).addText(text);
+
+        }else {
+            Log.w(TAG, "Unknown InputType");
+        }
+    }
+
+    public void updateSlider(String inputType, float sliderValue){
+        // Objects.requireNonNull throws early NullPointerException for easy error detection
+        // mood etc. shouldn't be null -> programming error
+        if ("mood".equals(inputType)){
+            Objects.requireNonNull(mood.getValue()).setSliderValue(sliderValue);
+
+        } else if ("prod".equals(inputType)) {
+            Objects.requireNonNull(productivity.getValue()).setSliderValue(sliderValue);
+
+        }else {
+            Log.w(TAG, "Unknown InputType");
+        }
+    }
+
 
     private void getReportFromData(){
         if (report.dailyReport == null){
             report.dailyReport = new DailyReportEntity(
-                    mood.getValue().getSliderValue(),
-                    productivity.getValue().getSliderValue(),
+                    Objects.requireNonNull(mood.getValue()).getSliderValue(),
+                    Objects.requireNonNull(productivity.getValue()).getSliderValue(),
                     currentDate
             );
+
         } else {
-            report.dailyReport.moodValue = mood.getValue().getSliderValue();
-            report.dailyReport.productivityValue = productivity.getValue().getSliderValue();
+            report.dailyReport.moodValue = Objects.requireNonNull(mood.getValue()).getSliderValue();
+            report.dailyReport.productivityValue = Objects.requireNonNull(productivity.getValue()).getSliderValue();
         }
 
-        List<MoodTextEntity> moodTextEntities = new ArrayList<>();
-        for (InputModel.InputText text : mood.getValue().getTexts()){
-            moodTextEntities.add(
-                    new MoodTextEntity(text.getDatabaseId(), text.getText())
-            );
+        report.moodTexts = mapTexts(
+                mood.getValue().getTexts(),
+                MoodTextEntity::new
+        );
+
+        report.productivityTexts = mapTexts(
+                productivity.getValue().getTexts(),
+                ProductivityTextEntity::new
+        );
+
+    }
+
+    /**
+     * converts a list of inputTexts into a list of TextEntities for storing in report
+     *
+     * @param textList List of InputModel.InputText
+     * @param factory Constructor of the specific subclass, so that the right type can be created
+     * @return List of TextEntities
+     * @param <T> TextEntity, so MoodTextEntity or ProductivityTextEntity
+     */
+    private <T extends TextEntity> List<T> mapTexts(List<InputModel.InputText> textList,
+                                                    BiFunction<Long, String, T> factory){
+        List<T> entities = new ArrayList<>();
+
+        for (InputModel.InputText text : textList){
+            entities.add( factory.apply(text.getDatabaseId(), text.getText()));
         }
-        report.moodTexts = moodTextEntities;
 
-
-        List<ProductivityTextEntity> prodTextEntities = new ArrayList<>();
-        for (InputModel.InputText text : productivity.getValue().getTexts()){
-            prodTextEntities.add(
-                    new ProductivityTextEntity(text.getDatabaseId(), text.getText())
-            );
-        }
-        report.productivityTexts = prodTextEntities;
-
-
-
+        return entities;
     }
 
 

@@ -14,7 +14,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MoodStat">
         <activity
-            android:name="moodstat.activities.MainActivity"
+            android:name="moodstat.ui.activities.MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -24,7 +24,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="moodstat.activities.daily_report.DailyReport"
+            android:name="moodstat.ui.activities.daily_report.DailyReport"
             android:exported="false"
             android:theme="@style/Theme.MoodStat"
             android:windowSoftInputMode="adjustResize" />

@@ -1,4 +1,4 @@
-package moodstat.viewmodel;
+package moodstat.ui.utils;
 
 import android.os.Handler;
 import android.os.Looper;

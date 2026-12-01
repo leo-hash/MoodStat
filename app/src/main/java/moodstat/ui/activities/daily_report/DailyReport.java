@@ -1,4 +1,4 @@
-package moodstat.activities.daily_report;
+package moodstat.ui.activities.daily_report;
 
 import android.os.Bundle;
 
