@@ -58,7 +58,7 @@ public class DailyReportRepository {
         executor.execute(() -> {
             long id;
 
-            if (report.id == 0) {
+            if (report.getId() == 0) {
                 id = insertReportWithTexts(
                         report,
                         moodTexts,
@@ -107,12 +107,12 @@ public class DailyReportRepository {
             }
             reportWithText.dailyReport = report;
 
-            List<MoodTextEntity> loadedMoodTexts = moodTextDAO.getEntryByReportId(report.id);
+            List<MoodTextEntity> loadedMoodTexts = moodTextDAO.getEntryByReportId(report.getId());
             if (loadedMoodTexts != null){
-                reportWithText.moodTexts = moodTextDAO.getEntryByReportId(report.id);
+                reportWithText.moodTexts = moodTextDAO.getEntryByReportId(report.getId());
             }
 
-            List<ProductivityTextEntity> loadedProdText = productivityTextDAO.getEntryByReportId(report.id);
+            List<ProductivityTextEntity> loadedProdText = productivityTextDAO.getEntryByReportId(report.getId());
             if (loadedProdText != null){
                 reportWithText.productivityTexts = loadedProdText;
             }
@@ -156,9 +156,9 @@ public class DailyReportRepository {
 
             // sync and update moodText
             List<List<MoodTextEntity>> moodLists = syncTextEntities(
-                    report.id,
+                    report.getId(),
                     moodTexts,
-                    moodTextDAO.getEntryByReportId(report.id)
+                    moodTextDAO.getEntryByReportId(report.getId())
             );
 
             moodTextDAO.insertAll(moodLists.get(0));
@@ -167,16 +167,16 @@ public class DailyReportRepository {
 
             // sync and update productivityText
             List<List<ProductivityTextEntity>> productivityList = syncTextEntities(
-                    report.id,
+                    report.getId(),
                     productivityTexts,
-                    productivityTextDAO.getEntryByReportId(report.id)
+                    productivityTextDAO.getEntryByReportId(report.getId())
             );
 
             productivityTextDAO.insertAll(productivityList.get(0));
             productivityTextDAO.updateAll(productivityList.get(1));
             productivityTextDAO.deleteAll(productivityList.get(2));
 
-            return report.id;
+            return report.getId();
         });
     }
 

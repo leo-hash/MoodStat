@@ -83,7 +83,7 @@ public class DailyReportViewModel extends ViewModel {
                 report.moodTexts,
                 report.productivityTexts,
                 id -> {
-                    report.dailyReport.id = id;
+                    report.dailyReport.setId(id);
                 }
         );
         Log.d(TAG, "Saving Successful. Report: " + report);
@@ -128,8 +128,8 @@ public class DailyReportViewModel extends ViewModel {
             );
 
         } else {
-            report.dailyReport.moodValue = Objects.requireNonNull(mood.getValue()).getSliderValue();
-            report.dailyReport.productivityValue = Objects.requireNonNull(productivity.getValue()).getSliderValue();
+            report.dailyReport.setMoodValue(Objects.requireNonNull(mood.getValue()).getSliderValue());
+            report.dailyReport.setProductivityValue(Objects.requireNonNull(productivity.getValue()).getSliderValue());
         }
 
         report.moodTexts = mapTexts(
@@ -175,12 +175,12 @@ public class DailyReportViewModel extends ViewModel {
 
         moodModel.setDataFromTextEntity(
                 reportData.moodTexts,
-                reportData.dailyReport.moodValue
+                reportData.dailyReport.getMoodValue()
         );
 
         prodModel.setDataFromTextEntity(
                 reportData.productivityTexts,
-                reportData.dailyReport.productivityValue
+                reportData.dailyReport.getProductivityValue()
         );
 
         mood.postValue(moodModel);
