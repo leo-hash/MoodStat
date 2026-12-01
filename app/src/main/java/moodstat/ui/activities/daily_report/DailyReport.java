@@ -1,7 +1,10 @@
 package moodstat.ui.activities.daily_report;
 
 import android.os.Bundle;
+import android.view.MenuItem;
 
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.WindowCompat;
 import androidx.lifecycle.ViewModelProvider;
@@ -22,40 +25,50 @@ public class DailyReport extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_daily_report);
 
-
         // initialise viewModel
         App app = (App) getApplication();
         DailyReportViewModelFactory factory = new DailyReportViewModelFactory(app.getRepo());
         viewModel = new ViewModelProvider(this, factory).get(DailyReportViewModel.class);
 
-        // mood Fragment initialisation
+        // initialise fragments
         int minInputs = 3;
-        InputFragment moodFragment = InputFragment.newInstance(
-                "Wie geht es dir heute?",
-                "Liste mindestens " + minInputs +  " Dinge auf, die heute schön waren.",
-                minInputs,
-                "mood"
-        );
-
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.moodFragmentContainer, moodFragment)
-                .commit();
-
-
-        // success Fragment initialisation
-        InputFragment successFragment = InputFragment.newInstance(
-                "Wie erfolgreich warst du heute darin, deine Ziele umzusetzten?",
-                "Liste mindestens " + minInputs +  " Dinge auf, die du heute gut gemacht hast.",
-                minInputs,
-                "prod"
-        );
-
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.successFragmentContainer, successFragment)
-                .commit();
-
+        createFragment("mood", minInputs);
+        createFragment("prod", minInputs);
 
     }
+
+    private void createFragment(String inputType, int minInputs){
+        int container;
+        String sliderLabel;
+        String listLabel;
+
+        if ("mood".equals(inputType)){
+            container = R.id.moodFragmentContainer;
+
+            sliderLabel = "Wie geht es dir heute?";
+            listLabel = "Liste mindestens " + minInputs +  " Dinge auf, die heute schön waren.";
+
+        } else if ("prod".equals(inputType)) {
+            container = R.id.successFragmentContainer;
+
+            sliderLabel = "Wie erfolgreich warst du heute darin, deine Ziele umzusetzten?";
+            listLabel = "Liste mindestens " + minInputs +  " Dinge auf, die du heute gut gemacht hast.";
+
+        }else {
+            throw new IllegalArgumentException("Unknown input type");
+        }
+
+        InputFragment fragment = InputFragment.newInstance(
+                sliderLabel,
+                listLabel,
+                minInputs,
+                inputType
+        );
+
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(container, fragment)
+                .commit();
+    }
+
 }

@@ -56,7 +56,7 @@ public class TextFieldFactory {
         editText.setLayoutParams(createEditTextParams());
 
         editText.addTextChangedListener(
-                new DebouncedTextWatcher(500, textChange -> {
+                new DebouncedTextWatcher(1000, textChange -> {
                     text.setText(editText.getText().toString());
                     viewModel.updateTexts(inputType, text);
                 })

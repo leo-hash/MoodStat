@@ -1,4 +1,4 @@
-package moodstat.database.DAOs;
+package moodstat.database.daos;
 
 import androidx.room.Dao;
 import androidx.room.Delete;
@@ -8,7 +8,6 @@ import androidx.room.Update;
 
 import java.util.List;
 
-import moodstat.database.entities.MoodTextEntity;
 import moodstat.database.entities.ProductivityTextEntity;
 
 @Dao

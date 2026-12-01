@@ -16,9 +16,9 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import moodstat.database.AppDatabase;
-import moodstat.database.DAOs.DailyReportDAO;
-import moodstat.database.DAOs.MoodTextDAO;
-import moodstat.database.DAOs.ProductivityTextDAO;
+import moodstat.database.daos.DailyReportDAO;
+import moodstat.database.daos.MoodTextDAO;
+import moodstat.database.daos.ProductivityTextDAO;
 import moodstat.database.entities.DailyReportEntity;
 import moodstat.database.entities.MoodTextEntity;
 import moodstat.database.entities.ProductivityTextEntity;

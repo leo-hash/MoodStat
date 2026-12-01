@@ -16,6 +16,7 @@ public class InputModel {
 
     private Float sliderValue = 50.0F;
     private List<InputText> texts = new ArrayList<>();
+    private long idCounter = -1;
 
 
 
@@ -45,10 +46,13 @@ public class InputModel {
             return;
         }
 
+        // add text
         if( newText.db_id == 0){
             Log.d(TAG, "New Text, add to list ");
-            // new text
             texts.add(newText);
+            // give new db_id < 0 to identify newly created entries and avoid duplication bug
+            newText.db_id = idCounter;
+            idCounter++;
             return;
         }
 
@@ -62,8 +66,8 @@ public class InputModel {
         }
 
         // id != 0 but not in list
-        texts.add(newText);
         Log.d(TAG, "Id != 0, but also not in list. Just add to list ...");
+        texts.add(newText);
     }
 
     @NonNull

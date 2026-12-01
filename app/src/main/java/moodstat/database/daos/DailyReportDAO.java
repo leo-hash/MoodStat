@@ -1,4 +1,4 @@
-package moodstat.database.DAOs;
+package moodstat.database.daos;
 
 import androidx.room.Dao;
 import androidx.room.Delete;
