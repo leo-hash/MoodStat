@@ -1,4 +1,4 @@
-package moodstat.viewmodel;
+package moodstat.ui.viewmodel;
 
 import android.util.Log;
 
@@ -16,7 +16,7 @@ import moodstat.database.entities.MoodTextEntity;
 import moodstat.database.entities.ProductivityTextEntity;
 import moodstat.database.entities.TextEntity;
 import moodstat.database.relations.DailyReportWithText;
-import moodstat.repositories.DailyReportRepository;
+import moodstat.domain.repositories.DailyReportRepository;
 
 
 /**
@@ -28,8 +28,8 @@ public class DailyReportViewModel extends ViewModel {
     private static final String TAG = "ViewModel";
     private final DailyReportRepository repo;
     private DailyReportWithText report;
-    private MutableLiveData<InputModel> mood = new MutableLiveData<>(new InputModel());
-    private MutableLiveData<InputModel> productivity = new MutableLiveData<>(new InputModel());
+    private final MutableLiveData<TextInputModel> mood = new MutableLiveData<>(new TextInputModel());
+    private final MutableLiveData<TextInputModel> productivity = new MutableLiveData<>(new TextInputModel());
     private LocalDate currentDate;
 
 
@@ -79,9 +79,7 @@ public class DailyReportViewModel extends ViewModel {
         getReportFromData();
 
         repo.saveReport(
-                report.dailyReport,
-                report.moodTexts,
-                report.productivityTexts,
+                report,
                 id -> {
                     report.dailyReport.setId(id);
                 }
@@ -90,7 +88,7 @@ public class DailyReportViewModel extends ViewModel {
 
     }
 
-    public void updateTexts(String inputType, InputModel.InputText text){
+    public void updateTexts(String inputType, TextInputModel.InputText text){
         // Objects.requireNonNull throws early NullPointerException for easy error detection
         // mood etc. shouldn't be null -> programming error
         if ("mood".equals(inputType)){
@@ -152,11 +150,11 @@ public class DailyReportViewModel extends ViewModel {
      * @return List of TextEntities
      * @param <T> TextEntity, so MoodTextEntity or ProductivityTextEntity
      */
-    private <T extends TextEntity> List<T> mapTexts(List<InputModel.InputText> textList,
+    private <T extends TextEntity> List<T> mapTexts(List<TextInputModel.InputText> textList,
                                                     BiFunction<Long, String, T> factory){
         List<T> entities = new ArrayList<>();
 
-        for (InputModel.InputText text : textList){
+        for (TextInputModel.InputText text : textList){
             entities.add( factory.apply(text.getDatabaseId(), text.getText()));
         }
 
@@ -165,8 +163,8 @@ public class DailyReportViewModel extends ViewModel {
 
 
     private void getDataFromReport(DailyReportWithText reportData){
-        InputModel moodModel = mood.getValue();
-        InputModel prodModel = productivity.getValue();
+        TextInputModel moodModel = mood.getValue();
+        TextInputModel prodModel = productivity.getValue();
 
         if(moodModel == null || prodModel == null){
             Log.w(TAG, "Null Pointer: Not able to load InputModel from MutableLiveData<>(new InputModel())");
@@ -194,11 +192,11 @@ public class DailyReportViewModel extends ViewModel {
         return currentDate;
     }
 
-    public MutableLiveData<InputModel> getMood() {
+    public MutableLiveData<TextInputModel> getMood() {
         return mood;
     }
 
-    public MutableLiveData<InputModel> getProductivity() {
+    public MutableLiveData<TextInputModel> getProductivity() {
         return productivity;
     }
 

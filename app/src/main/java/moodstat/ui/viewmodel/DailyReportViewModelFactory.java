@@ -1,10 +1,10 @@
-package moodstat.viewmodel;
+package moodstat.ui.viewmodel;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
-import moodstat.repositories.DailyReportRepository;
+import moodstat.domain.repositories.DailyReportRepository;
 
 public class DailyReportViewModelFactory implements ViewModelProvider.Factory {
     private final DailyReportRepository repo;

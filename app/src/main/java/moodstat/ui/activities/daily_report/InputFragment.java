@@ -21,8 +21,8 @@ import com.google.android.material.slider.Slider;
 import java.util.ArrayList;
 import java.util.List;
 
-import moodstat.viewmodel.DailyReportViewModel;
-import moodstat.viewmodel.InputModel;
+import moodstat.ui.viewmodel.DailyReportViewModel;
+import moodstat.ui.viewmodel.TextInputModel;
 import moodstat.ui.components.TextFieldFactory;
 
 /**
@@ -111,7 +111,10 @@ public class InputFragment extends Fragment {
         );
 
         inputContainer = view.findViewById(R.id.inputContainer);
-        textFieldFactory = new TextFieldFactory(requireContext(), viewModel, inputType);
+        textFieldFactory = new TextFieldFactory(
+                requireContext(),
+                text -> viewModel.updateTexts(inputType, text)
+        );
 
         setupLabels(view);
         setupInputFields(view);
@@ -159,10 +162,10 @@ public class InputFragment extends Fragment {
     }
 
 
-    private void updateUI(InputModel model) {
+    private void updateUI(TextInputModel model) {
         slider.setValue(model.getSliderValue());
 
-        List<InputModel.InputText> inputTexts = model.getTexts();
+        List<TextInputModel.InputText> inputTexts = model.getTexts();
 
         if (!inputTexts.isEmpty()) {
             inputContainer.removeAllViews();
@@ -176,7 +179,7 @@ public class InputFragment extends Fragment {
      *
      * @param i list index of new object
      */
-    public void createNewTextField(int i, InputModel.InputText text) {
+    public void createNewTextField(int i, TextInputModel.InputText text) {
         Pair<LinearLayout, EditText > result = textFieldFactory.createTextFieldWithContainer(i, text);
 
         inputContainer.addView(result.first);
@@ -195,7 +198,7 @@ public class InputFragment extends Fragment {
 
     public void setupInputFields(View view) {
         for (int i = 0; i < mNTextField; i++) {
-            createNewTextField(i, new InputModel.InputText(0, ""));
+            createNewTextField(i, new TextInputModel.InputText(0, ""));
         }
     }
 
@@ -213,7 +216,7 @@ public class InputFragment extends Fragment {
         Button addButton = view.findViewById(R.id.addButton);
 
         addButton.setOnClickListener(v -> {
-            createNewTextField(mNTextField, new InputModel.InputText(0, ""));
+            createNewTextField(mNTextField, new TextInputModel.InputText(0, ""));
             mNTextField++;
         });
     }

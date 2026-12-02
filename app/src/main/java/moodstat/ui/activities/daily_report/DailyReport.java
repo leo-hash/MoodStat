@@ -1,19 +1,14 @@
 package moodstat.ui.activities.daily_report;
 
 import android.os.Bundle;
-import android.view.MenuItem;
 
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.WindowCompat;
-import androidx.lifecycle.ViewModelProvider;
 
 import com.example.moodstat.R;
 
 import moodstat.App;
-import moodstat.viewmodel.DailyReportViewModel;
-import moodstat.viewmodel.DailyReportViewModelFactory;
+import moodstat.ui.viewmodel.DailyReportViewModel;
 
 public class DailyReport extends AppCompatActivity {
 
@@ -27,8 +22,7 @@ public class DailyReport extends AppCompatActivity {
 
         // initialise viewModel
         App app = (App) getApplication();
-        DailyReportViewModelFactory factory = new DailyReportViewModelFactory(app.getRepo());
-        viewModel = new ViewModelProvider(this, factory).get(DailyReportViewModel.class);
+        viewModel = (DailyReportViewModel) app.getViewModel(this);
 
         // initialise fragments
         int minInputs = 3;

@@ -1,4 +1,4 @@
-package moodstat.repositories;
+package moodstat.domain.repositories;
 
 import android.util.Log;
 
@@ -51,27 +51,17 @@ public class DailyReportRepository {
         this.executor = Executors.newSingleThreadExecutor();
     }
 
-    public void saveReport(DailyReportEntity report,
-                           List<MoodTextEntity> moodTexts,
-                           List<ProductivityTextEntity> productivityTexts,
+    public void saveReport(DailyReportWithText report,
                            Consumer<Long> callback){
         executor.execute(() -> {
             long id;
 
-            if (report.getId() == 0) {
-                id = insertReportWithTexts(
-                        report,
-                        moodTexts,
-                        productivityTexts
-                );
+            if (report.dailyReport.getId() == 0) {
+                id = insertReportWithTexts(report);
                 Log.d(TAG, "New Report saved with ID: " + id);
 
             } else {
-                id = updateReportWithTexts(
-                        report,
-                        moodTexts,
-                        productivityTexts
-                );
+                id = updateReportWithTexts(report);
                 Log.d(TAG, "Report updated with ID: " + id);
             }
 
@@ -122,23 +112,21 @@ public class DailyReportRepository {
     }
 
 
-    private long insertReportWithTexts(DailyReportEntity dailyReport,
-                                       List<MoodTextEntity> moodTexts,
-                                       List<ProductivityTextEntity> productivityTexts){
+    private long insertReportWithTexts(DailyReportWithText report){
         return database.runInTransaction(() -> {
-            long reportId = dailyReportDAO.insert(dailyReport);
+            long reportId = dailyReportDAO.insert(report.dailyReport);
 
             // set reportId and insert all moodTexts
-            for (MoodTextEntity text : moodTexts){
+            for (MoodTextEntity text : report.moodTexts){
                 text.setDailyReportId(reportId);
             }
-            moodTextDAO.insertAll(moodTexts);
+            moodTextDAO.insertAll(report.moodTexts);
 
             // set reportId and insert all productivityTexts
-            for (ProductivityTextEntity text : productivityTexts) {
+            for (ProductivityTextEntity text : report.productivityTexts) {
                 text.setDailyReportId(reportId);
             }
-            productivityTextDAO.insertAll(productivityTexts);
+            productivityTextDAO.insertAll(report.productivityTexts);
 
             return reportId;
         });
@@ -146,19 +134,16 @@ public class DailyReportRepository {
     }
 
 
-    private long updateReportWithTexts(
-            DailyReportEntity report,
-            List<MoodTextEntity> moodTexts,
-            List<ProductivityTextEntity> productivityTexts){
+    private long updateReportWithTexts(DailyReportWithText report){
         return database.runInTransaction(() -> {
 
-            dailyReportDAO.update(report);
+            dailyReportDAO.update(report.dailyReport);
 
             // sync and update moodText
             List<List<MoodTextEntity>> moodLists = syncTextEntities(
-                    report.getId(),
-                    moodTexts,
-                    moodTextDAO.getEntryByReportId(report.getId())
+                    report.dailyReport.getId(),
+                    report.moodTexts,
+                    moodTextDAO.getEntryByReportId(report.dailyReport.getId())
             );
 
             moodTextDAO.insertAll(moodLists.get(0));
@@ -167,16 +152,16 @@ public class DailyReportRepository {
 
             // sync and update productivityText
             List<List<ProductivityTextEntity>> productivityList = syncTextEntities(
-                    report.getId(),
-                    productivityTexts,
-                    productivityTextDAO.getEntryByReportId(report.getId())
+                    report.dailyReport.getId(),
+                    report.productivityTexts,
+                    productivityTextDAO.getEntryByReportId(report.dailyReport.getId())
             );
 
             productivityTextDAO.insertAll(productivityList.get(0));
             productivityTextDAO.updateAll(productivityList.get(1));
             productivityTextDAO.deleteAll(productivityList.get(2));
 
-            return report.getId();
+            return report.dailyReport.getId();
         });
     }
 

@@ -23,6 +23,11 @@ public class DailyReportEntity {
     private static final float epsilon = 0.00001F;
 
 
+    public DailyReportEntity(long id, float moodValue, float productivityValue, LocalDate date){
+        this(moodValue, productivityValue, date);
+        this.setId(id);
+    }
+
     public DailyReportEntity(float moodValue, float productivityValue, LocalDate date){
 
         if ( 0.0 - epsilon >= moodValue || moodValue >= 100.0 + epsilon){

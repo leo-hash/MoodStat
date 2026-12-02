@@ -7,24 +7,23 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.util.function.Consumer;
+
 import moodstat.ui.utils.DebouncedTextWatcher;
-import moodstat.viewmodel.DailyReportViewModel;
-import moodstat.viewmodel.InputModel;
+import moodstat.ui.viewmodel.TextInputModel;
 
 public class TextFieldFactory {
     private final Context context;
-    private final DailyReportViewModel viewModel;
-    private final String inputType;
+    Consumer<TextInputModel.InputText> onTextChanged;
 
-    public TextFieldFactory(Context context, DailyReportViewModel viewModel, String inputType){
+    public TextFieldFactory(Context context, Consumer<TextInputModel.InputText> onTextChanged){
         this.context = context;
-        this.viewModel = viewModel;
-        this.inputType = inputType;
+        this.onTextChanged = onTextChanged;
     }
 
 
     public Pair<LinearLayout, EditText> createTextFieldWithContainer(int number,
-                                                                     InputModel.InputText text){
+                                                                     TextInputModel.InputText text){
         TextView numberText = createNumberedText(number+1);
         EditText editText = createEditText(text);
         LinearLayout labeledTextField = createLabeledTextField(numberText, editText);
@@ -49,7 +48,7 @@ public class TextFieldFactory {
         return params;
     }
 
-    private EditText createEditText(InputModel.InputText text){
+    private EditText createEditText(TextInputModel.InputText text){
         EditText editText = new EditText(context);
 
         editText.setText(text.getText());
@@ -58,7 +57,7 @@ public class TextFieldFactory {
         editText.addTextChangedListener(
                 new DebouncedTextWatcher(1000, textChange -> {
                     text.setText(editText.getText().toString());
-                    viewModel.updateTexts(inputType, text);
+                    onTextChanged.accept(text);
                 })
         );
 

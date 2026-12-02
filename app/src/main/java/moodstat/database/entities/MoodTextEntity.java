@@ -27,6 +27,12 @@ public class MoodTextEntity implements TextEntity {
         this.text = text;
     }
 
+    public MoodTextEntity(long id, long dailyReportId, String text){
+        this.id = id;
+        this.dailyReportId = dailyReportId;
+        this.text = text;
+    }
+
     @NonNull
     @Override
     public String toString(){

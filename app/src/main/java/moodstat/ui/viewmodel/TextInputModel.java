@@ -1,16 +1,15 @@
-package moodstat.viewmodel;
+package moodstat.ui.viewmodel;
 
 import android.util.Log;
 
 import androidx.annotation.NonNull;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import moodstat.database.entities.TextEntity;
 
-public class InputModel {
+public class TextInputModel {
 
     private static final String TAG = "InputModel";
 
@@ -18,7 +17,13 @@ public class InputModel {
     private List<InputText> texts = new ArrayList<>();
     private long idCounter = -1;
 
+    public TextInputModel(){
 
+    }
+
+    public TextInputModel(float sliderValue){
+        this.setSliderValue(sliderValue);
+    }
 
     public  <T extends TextEntity> void setDataFromTextEntity(List<T> entity, float sliderValue){
         this.sliderValue = sliderValue;

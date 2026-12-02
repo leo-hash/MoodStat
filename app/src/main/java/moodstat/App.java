@@ -2,8 +2,14 @@ package moodstat;
 
 import android.app.Application;
 
+import androidx.lifecycle.ViewModel;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.lifecycle.ViewModelStoreOwner;
+
 import moodstat.database.AppDatabase;
-import moodstat.repositories.DailyReportRepository;
+import moodstat.domain.repositories.DailyReportRepository;
+import moodstat.ui.viewmodel.DailyReportViewModel;
+import moodstat.ui.viewmodel.DailyReportViewModelFactory;
 
 
 /**
@@ -23,5 +29,10 @@ public class App extends Application {
 
     public DailyReportRepository getRepo() {
         return repo;
+    }
+
+    public ViewModel getViewModel(ViewModelStoreOwner owner){
+        DailyReportViewModelFactory factory = new DailyReportViewModelFactory(repo);
+        return new ViewModelProvider(owner, factory).get(DailyReportViewModel.class);
     }
 }

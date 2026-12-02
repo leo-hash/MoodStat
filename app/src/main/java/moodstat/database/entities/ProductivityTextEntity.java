@@ -22,6 +22,11 @@ public class ProductivityTextEntity implements TextEntity {
     private long dailyReportId;
     private String text;
 
+    public ProductivityTextEntity(long id, long dailyReportId, String text){
+        this(dailyReportId, text);
+        this.setId(id);
+    }
+
     public ProductivityTextEntity(long dailyReportId, String text){
         this.dailyReportId = dailyReportId;
         this.text = text;
