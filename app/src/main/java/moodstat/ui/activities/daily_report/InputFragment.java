@@ -4,6 +4,7 @@ import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModelProvider;
 
 import android.util.Pair;
@@ -22,6 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import moodstat.ui.viewmodel.DailyReportViewModel;
+import moodstat.ui.viewmodel.ReportInputModel;
 import moodstat.ui.viewmodel.TextInputModel;
 import moodstat.ui.components.TextFieldFactory;
 
@@ -131,27 +133,28 @@ public class InputFragment extends Fragment {
 
         slider = view.findViewById(R.id.slider);
 
+        MutableLiveData<ReportInputModel> model = viewModel.getInputModel();
+
         // set observer to listen for changes InputModel (ViewModel -> UI)
         if ("mood".equals(inputType)) {
-            viewModel.getMood().observe(
+            model.observe(
                     getViewLifecycleOwner(),
-                    this::updateUI
+                    reportModel -> this.updateUI(reportModel.getMoodInput())
             );
+
         } else if ("prod".equals(inputType)) {
-            viewModel.getProductivity().observe(
+            model.observe(
                     getViewLifecycleOwner(),
-                    this::updateUI
+                    reportModel -> this.updateUI(reportModel.getProdInput())
             );
         }
-
-
     }
 
-    @Override
-    public void onPause() {
-        super.onPause();
-        viewModel.saveReport();
-    }
+//    @Override
+//    public void onPause() {
+//        super.onPause();
+//        viewModel.saveReport();
+//    }
 
     @Override
     public void onDestroyView() {

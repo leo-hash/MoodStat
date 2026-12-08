@@ -28,6 +28,7 @@ public class DailyReportEntity {
         this.setId(id);
     }
 
+    @Ignore
     public DailyReportEntity(float moodValue, float productivityValue, LocalDate date){
 
         if ( 0.0 - epsilon >= moodValue || moodValue >= 100.0 + epsilon){

@@ -1,5 +1,8 @@
 package moodstat.ui.utils;
 
+import android.util.Log;
+
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,7 +13,8 @@ import moodstat.ui.viewmodel.TextInputModel;
 
 public class DomainInputMapper {
 
-    public ReportInputModel domainToInputModel(DomainReportModel domain){
+    public static ReportInputModel domainToInputModel(DomainReportModel domain){
+
         TextInputModel mood = new TextInputModel(domain.getMoodValue());
         mood.setTexts( domainListToInputList(domain.getMoodTexts()) );
 
@@ -24,7 +28,7 @@ public class DomainInputMapper {
                 prod);
     }
 
-    public DomainReportModel inputToDomainModel(ReportInputModel input){
+    public static DomainReportModel inputToDomainModel(ReportInputModel input){
         DomainReportModel domain = new DomainReportModel(
                 input.getId(),
                 input.getDate(),
@@ -37,7 +41,7 @@ public class DomainInputMapper {
         return domain;
     }
 
-    private List<TextInputModel.InputText> domainListToInputList(List<DomainTextModel> domainTexts){
+    private static List<TextInputModel.InputText> domainListToInputList(List<DomainTextModel> domainTexts){
         List<TextInputModel.InputText> inputTexts = new ArrayList<>();
 
         for (DomainTextModel text : domainTexts) {
@@ -47,10 +51,14 @@ public class DomainInputMapper {
         return inputTexts;
     }
 
-    private List<DomainTextModel> inputListToDomainList(List<TextInputModel.InputText> inputTexts){
+    private static List<DomainTextModel> inputListToDomainList(List<TextInputModel.InputText> inputTexts){
         List<DomainTextModel> domainTexts = new ArrayList<>();
 
         for (TextInputModel.InputText text: inputTexts) {
+            if (text.getDatabaseId() < 0){
+                // change negative id (for UI to avoid duplication bug) to valid id
+                text.setDb_id(0);
+            }
             domainTexts.add(new DomainTextModel(text.getDatabaseId(), text.getText()));
         }
 

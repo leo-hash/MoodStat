@@ -31,8 +31,4 @@ public class App extends Application {
         return repo;
     }
 
-    public ViewModel getViewModel(ViewModelStoreOwner owner){
-        DailyReportViewModelFactory factory = new DailyReportViewModelFactory(repo);
-        return new ViewModelProvider(owner, factory).get(DailyReportViewModel.class);
-    }
 }

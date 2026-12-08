@@ -1,5 +1,9 @@
 package moodstat.domain.model;
 
+import android.util.Log;
+
+import java.time.LocalDate;
+
 import moodstat.database.entities.DailyReportEntity;
 import moodstat.database.entities.MoodTextEntity;
 import moodstat.database.entities.ProductivityTextEntity;
@@ -7,8 +11,14 @@ import moodstat.database.entities.TextEntity;
 import moodstat.database.relations.DailyReportWithText;
 
 public class EntityDomainMapper {
+    private final static String TAG = "EntityDomainMapper";
 
-    public DomainReportModel entityToDomainModel(DailyReportWithText entity){
+    public static DomainReportModel entityToDomainModel(DailyReportWithText entity){
+        if( entity == null || entity.dailyReport == null){
+            Log.w(TAG, "entity or entity.dailyReport == null");
+            return null;
+        }
+
         DomainReportModel model = new DomainReportModel(
                 entity.dailyReport.getId(),
                 entity.dailyReport.getDate(),
@@ -35,7 +45,7 @@ public class EntityDomainMapper {
     }
 
 
-    public DailyReportWithText DomainModelToEntity(DomainReportModel model){
+    public static DailyReportWithText DomainModelToEntity(DomainReportModel model){
         DailyReportWithText entity = new DailyReportWithText();
 
         entity.dailyReport = new DailyReportEntity(

@@ -15,7 +15,7 @@ public class TextInputModel {
 
     private Float sliderValue = 50.0F;
     private List<InputText> texts = new ArrayList<>();
-    private long idCounter = -1;
+    private static long idCounter = -1;
 
     public TextInputModel(){
 
@@ -57,7 +57,7 @@ public class TextInputModel {
             texts.add(newText);
             // give new db_id < 0 to identify newly created entries and avoid duplication bug
             newText.db_id = idCounter;
-            idCounter++;
+            idCounter--;
             return;
         }
 

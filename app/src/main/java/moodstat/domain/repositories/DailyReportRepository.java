@@ -24,6 +24,9 @@ import moodstat.database.entities.MoodTextEntity;
 import moodstat.database.entities.ProductivityTextEntity;
 import moodstat.database.entities.TextEntity;
 import moodstat.database.relations.DailyReportWithText;
+import moodstat.domain.model.DomainReportModel;
+import moodstat.domain.model.DomainTextModel;
+import moodstat.domain.model.EntityDomainMapper;
 
 
 /**
@@ -51,8 +54,9 @@ public class DailyReportRepository {
         this.executor = Executors.newSingleThreadExecutor();
     }
 
-    public void saveReport(DailyReportWithText report,
+    public void saveReport(DomainReportModel domainModel,
                            Consumer<Long> callback){
+        DailyReportWithText report = EntityDomainMapper.DomainModelToEntity(domainModel);
         executor.execute(() -> {
             long id;
 
@@ -69,21 +73,25 @@ public class DailyReportRepository {
         });
     }
 
-    public void getReport(long id, Consumer<DailyReportWithText> callback) {
+    public void getReport(long id, Consumer<DomainReportModel> callback) {
         executor.execute(() -> {
             DailyReportWithText report = getReportWithText(
                     () -> dailyReportDAO.getEntryById(id)
             );
-            callback.accept(report);
+
+            DomainReportModel model = EntityDomainMapper.entityToDomainModel(report);
+            callback.accept(model);
         });
     }
 
-    public void getReport(LocalDate date, Consumer<DailyReportWithText> callback) {
+    public void getReport(LocalDate date, Consumer<DomainReportModel> callback) {
         executor.execute(() -> {
             DailyReportWithText report = getReportWithText(
                     () -> dailyReportDAO.getEntryByDate(date)
             );
-            callback.accept(report);
+
+            DomainReportModel model = EntityDomainMapper.entityToDomainModel(report);
+            callback.accept(model);
         });
     }
 
@@ -191,6 +199,10 @@ public class DailyReportRepository {
 
         for (T entity : newTexts){
             entity.setDailyReportId(reportId);
+
+//            if (entity.getId() < 0) {
+//                entity.setId(0);
+//            }
 
             if (entity.getId() == 0){
                 // new entities

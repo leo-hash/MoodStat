@@ -4,13 +4,15 @@ import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.WindowCompat;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.moodstat.R;
 
 import moodstat.App;
 import moodstat.ui.viewmodel.DailyReportViewModel;
+import moodstat.ui.viewmodel.DailyReportViewModelFactory;
 
-public class DailyReport extends AppCompatActivity {
+public class DailyReportActivity extends AppCompatActivity {
 
     DailyReportViewModel viewModel;
 
@@ -22,7 +24,8 @@ public class DailyReport extends AppCompatActivity {
 
         // initialise viewModel
         App app = (App) getApplication();
-        viewModel = (DailyReportViewModel) app.getViewModel(this);
+        DailyReportViewModelFactory factory = new DailyReportViewModelFactory(app.getRepo());
+        viewModel = new ViewModelProvider(this, factory).get(DailyReportViewModel.class);
 
         // initialise fragments
         int minInputs = 3;
@@ -63,6 +66,12 @@ public class DailyReport extends AppCompatActivity {
                 .beginTransaction()
                 .replace(container, fragment)
                 .commit();
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        viewModel.saveReport();
     }
 
 }

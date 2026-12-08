@@ -16,7 +16,9 @@ import moodstat.database.entities.MoodTextEntity;
 import moodstat.database.entities.ProductivityTextEntity;
 import moodstat.database.entities.TextEntity;
 import moodstat.database.relations.DailyReportWithText;
+import moodstat.domain.model.DomainReportModel;
 import moodstat.domain.repositories.DailyReportRepository;
+import moodstat.ui.utils.DomainInputMapper;
 
 
 /**
@@ -27,9 +29,9 @@ import moodstat.domain.repositories.DailyReportRepository;
 public class DailyReportViewModel extends ViewModel {
     private static final String TAG = "ViewModel";
     private final DailyReportRepository repo;
-    private DailyReportWithText report;
-    private final MutableLiveData<TextInputModel> mood = new MutableLiveData<>(new TextInputModel());
-    private final MutableLiveData<TextInputModel> productivity = new MutableLiveData<>(new TextInputModel());
+    private DomainReportModel report;
+
+    private MutableLiveData<ReportInputModel> inputModel;
     private LocalDate currentDate;
 
 
@@ -37,21 +39,23 @@ public class DailyReportViewModel extends ViewModel {
     public DailyReportViewModel(DailyReportRepository repo){
         this.repo = repo;
         this.currentDate = LocalDate.now();
+        this.inputModel = new MutableLiveData<>();
         loadReport();
     }
 
     public void loadReport(){
         Log.d(TAG, "Try to load report");
         repo.getReport(currentDate, reportData ->{
-            report = reportData;
 
-            if (report != null) {
-                getDataFromReport(reportData);
+            if (reportData == null) {
+                report = new DomainReportModel(currentDate);
+                Log.d(TAG, "Report Empty, created new one");
 
             } else {
-               report = new DailyReportWithText();
-               Log.d(TAG, "Report Empty, created new one");
+                report = reportData;
             }
+
+            inputModel.postValue(DomainInputMapper.domainToInputModel(report));
             Log.d(TAG, "Report: " + report);
         });
         Log.d(TAG, "Loading Successful");
@@ -60,30 +64,32 @@ public class DailyReportViewModel extends ViewModel {
     public void loadReport(LocalDate date){
         repo.getReport(date, reportData ->{
             report = reportData;
-            getDataFromReport(reportData);
+            inputModel.setValue(DomainInputMapper.domainToInputModel(report));
         });
     }
 
     public void loadReport(long id){
         repo.getReport(id, reportData ->{
             report = reportData;
-            getDataFromReport(reportData);
+            inputModel.setValue(DomainInputMapper.domainToInputModel(report));
         });
     }
 
     public void saveReport(){
         Log.d(TAG, "Try to save report");
-        Log.d(TAG, "Mood Input Data : " + mood.getValue());
-        Log.d(TAG, "Productivity Input Data : " + productivity.getValue());
+        Log.d(TAG, "inputModel : " + inputModel.getValue());
 
-        getReportFromData();
+        report = DomainInputMapper.inputToDomainModel(inputModel.getValue());
 
         repo.saveReport(
                 report,
                 id -> {
-                    report.dailyReport.setId(id);
+                    report.setId(id);
+                    // set inputModel from report to update new id (given by database)
+                    inputModel.postValue(DomainInputMapper.domainToInputModel(report));
                 }
         );
+
         Log.d(TAG, "Saving Successful. Report: " + report);
 
     }
@@ -92,10 +98,10 @@ public class DailyReportViewModel extends ViewModel {
         // Objects.requireNonNull throws early NullPointerException for easy error detection
         // mood etc. shouldn't be null -> programming error
         if ("mood".equals(inputType)){
-            Objects.requireNonNull(mood.getValue()).addText(text);
+            Objects.requireNonNull(inputModel.getValue()).moodInput.addText(text);
 
         } else if ("prod".equals(inputType)) {
-            Objects.requireNonNull(productivity.getValue()).addText(text);
+            Objects.requireNonNull(inputModel.getValue()).prodInput.addText(text);
 
         }else {
             Log.w(TAG, "Unknown InputType");
@@ -106,10 +112,10 @@ public class DailyReportViewModel extends ViewModel {
         // Objects.requireNonNull throws early NullPointerException for easy error detection
         // mood etc. shouldn't be null -> programming error
         if ("mood".equals(inputType)){
-            Objects.requireNonNull(mood.getValue()).setSliderValue(sliderValue);
+            Objects.requireNonNull(inputModel.getValue()).moodInput.setSliderValue(sliderValue);
 
         } else if ("prod".equals(inputType)) {
-            Objects.requireNonNull(productivity.getValue()).setSliderValue(sliderValue);
+            Objects.requireNonNull(inputModel.getValue()).prodInput.setSliderValue(sliderValue);
 
         }else {
             Log.w(TAG, "Unknown InputType");
@@ -117,73 +123,6 @@ public class DailyReportViewModel extends ViewModel {
     }
 
 
-    private void getReportFromData(){
-        if (report.dailyReport == null){
-            report.dailyReport = new DailyReportEntity(
-                    Objects.requireNonNull(mood.getValue()).getSliderValue(),
-                    Objects.requireNonNull(productivity.getValue()).getSliderValue(),
-                    currentDate
-            );
-
-        } else {
-            report.dailyReport.setMoodValue(Objects.requireNonNull(mood.getValue()).getSliderValue());
-            report.dailyReport.setProductivityValue(Objects.requireNonNull(productivity.getValue()).getSliderValue());
-        }
-
-        report.moodTexts = mapTexts(
-                mood.getValue().getTexts(),
-                MoodTextEntity::new
-        );
-
-        report.productivityTexts = mapTexts(
-                productivity.getValue().getTexts(),
-                ProductivityTextEntity::new
-        );
-
-    }
-
-    /**
-     * converts a list of inputTexts into a list of TextEntities for storing in report
-     *
-     * @param textList List of InputModel.InputText
-     * @param factory Constructor of the specific subclass, so that the right type can be created
-     * @return List of TextEntities
-     * @param <T> TextEntity, so MoodTextEntity or ProductivityTextEntity
-     */
-    private <T extends TextEntity> List<T> mapTexts(List<TextInputModel.InputText> textList,
-                                                    BiFunction<Long, String, T> factory){
-        List<T> entities = new ArrayList<>();
-
-        for (TextInputModel.InputText text : textList){
-            entities.add( factory.apply(text.getDatabaseId(), text.getText()));
-        }
-
-        return entities;
-    }
-
-
-    private void getDataFromReport(DailyReportWithText reportData){
-        TextInputModel moodModel = mood.getValue();
-        TextInputModel prodModel = productivity.getValue();
-
-        if(moodModel == null || prodModel == null){
-            Log.w(TAG, "Null Pointer: Not able to load InputModel from MutableLiveData<>(new InputModel())");
-            return;
-        }
-
-        moodModel.setDataFromTextEntity(
-                reportData.moodTexts,
-                reportData.dailyReport.getMoodValue()
-        );
-
-        prodModel.setDataFromTextEntity(
-                reportData.productivityTexts,
-                reportData.dailyReport.getProductivityValue()
-        );
-
-        mood.postValue(moodModel);
-        productivity.postValue(prodModel);
-    }
 
 
     //    ----- GETTER -----
@@ -192,13 +131,10 @@ public class DailyReportViewModel extends ViewModel {
         return currentDate;
     }
 
-    public MutableLiveData<TextInputModel> getMood() {
-        return mood;
+    public MutableLiveData<ReportInputModel> getInputModel() {
+        return inputModel;
     }
 
-    public MutableLiveData<TextInputModel> getProductivity() {
-        return productivity;
-    }
 
     //    ----- SETTER -----
 

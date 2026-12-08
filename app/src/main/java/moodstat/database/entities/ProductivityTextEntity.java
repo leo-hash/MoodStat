@@ -3,6 +3,7 @@ package moodstat.database.entities;
 import androidx.annotation.NonNull;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
+import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
@@ -27,6 +28,7 @@ public class ProductivityTextEntity implements TextEntity {
         this.setId(id);
     }
 
+    @Ignore
     public ProductivityTextEntity(long dailyReportId, String text){
         this.dailyReportId = dailyReportId;
         this.text = text;

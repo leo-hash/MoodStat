@@ -9,14 +9,18 @@ public class DomainReportModel {
 
     private long id = 0;
     private LocalDate date;
-    private Float moodValue;
-    private Float prodValue;
+    private Float moodValue = 50.0F;
+    private Float prodValue  = 50.0F;;
     private List<DomainTextModel> moodTexts = new ArrayList<>();
     private List<DomainTextModel> prodTexts = new ArrayList<>();
 
 
-    public DomainReportModel(LocalDate date, float moodValue, float prodValue){
+    public DomainReportModel(LocalDate date){
         this.date = date;
+    }
+
+    public DomainReportModel(LocalDate date, float moodValue, float prodValue){
+        this(date);
         this.setMoodValue(moodValue);
         this.setProdValue(prodValue);
     }
@@ -45,6 +49,17 @@ public class DomainReportModel {
         this.id = id;
     }
 
+    @Override
+    public String toString() {
+        return "DomainReportModel{" +
+                "id=" + id +
+                ", date=" + date +
+                ", moodValue=" + moodValue +
+                ", prodValue=" + prodValue +
+                ", moodTexts=" + moodTexts +
+                ", prodTexts=" + prodTexts +
+                '}';
+    }
 
     public void addMoodTextItem(DomainTextModel newMoodText){
         moodTexts.add(newMoodText);

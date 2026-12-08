@@ -9,7 +9,7 @@ import java.time.LocalDate;
 import moodstat.database.entities.DailyReportEntity;
 
 
-public class TestDailyReportEntity {
+public class TestDailyReportActivityEntity {
     private final static float DELTA = 0.00001F;
 
     private final float moodValue = 10.F;

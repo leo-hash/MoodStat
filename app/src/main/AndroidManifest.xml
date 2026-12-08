@@ -24,7 +24,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="moodstat.ui.activities.daily_report.DailyReport"
+            android:name="moodstat.ui.activities.daily_report.DailyReportActivity"
             android:exported="false"
             android:theme="@style/Theme.MoodStat"
             android:windowSoftInputMode="adjustResize" />
