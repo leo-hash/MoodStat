@@ -33,6 +33,13 @@ android {
     buildFeatures {
         viewBinding = true
     }
+
+    testOptions {
+        unitTests {
+            // necessary to avoid mocking Log.d()
+            isReturnDefaultValues = true
+        }
+    }
 }
 
 dependencies {

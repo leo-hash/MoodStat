@@ -10,31 +10,25 @@ import java.util.List;
 import moodstat.database.entities.TextEntity;
 
 public class TextInputModel {
-
     private static final String TAG = "InputModel";
 
+    private static final double delta = 0.0001;
     private Float sliderValue = 50.0F;
     private List<InputText> texts = new ArrayList<>();
-    private static long idCounter = -1;
+    private long idCounter = -1;
 
     public TextInputModel(){
 
     }
 
     public TextInputModel(float sliderValue){
-        this.setSliderValue(sliderValue);
-    }
-
-    public  <T extends TextEntity> void setDataFromTextEntity(List<T> entity, float sliderValue){
-        this.sliderValue = sliderValue;
-
-        if (entity != null ){
-            List<InputText> textList = new ArrayList<>();
-            for (T text : entity ){
-                textList.add(new InputText(text.getId(), text.getText()));
-            }
-            texts = textList;
+        if (sliderValue > 100.0 + delta){
+            throw new IllegalArgumentException("sliderValue greater than 100.0");
         }
+        if (sliderValue < 0.0 - delta){
+            throw new IllegalArgumentException("sliderValue smaller than 0.0");
+        }
+        this.setSliderValue(sliderValue);
     }
 
 
@@ -42,7 +36,7 @@ public class TextInputModel {
      * adds InputText to list
      * if id already in use, update text
      *
-     * @param newText
+     * @param newText new InputText object
      */
     public void addText(InputText newText){
         Log.d(TAG, "newText: " + newText);
@@ -65,14 +59,13 @@ public class TextInputModel {
         for (InputText oldText: texts) {
             if( newText.db_id == oldText.db_id ){
                 Log.d(TAG, "Old Text, update ");
-                oldText = newText;
+                oldText.text = newText.text;
                 return;
             }
         }
 
         // id != 0 but not in list
-        Log.d(TAG, "Id != 0, but also not in list. Just add to list ...");
-        texts.add(newText);
+        throw new IllegalArgumentException("newText has unknown id: " + newText.db_id);
     }
 
     @NonNull
@@ -102,9 +95,17 @@ public class TextInputModel {
     }
 
     public void setSliderValue(float sliderValue) {
+        if (sliderValue > 100.0 + delta){
+            throw new IllegalArgumentException("sliderValue greater than 100.0");
+        }
+        if (sliderValue < 0.0 - delta){
+            throw new IllegalArgumentException("sliderValue smaller than 0.0");
+        }
         this.sliderValue = sliderValue;
     }
 
+    // setter is used in Mapper and maybe in other initializations, therefore
+    // it should assume valid id's, no need for the same logic as in addText()
     public void setTexts(List<InputText> texts) {
         this.texts = texts;
     }
