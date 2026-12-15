@@ -68,8 +68,9 @@ public class TestTextInputModel {
         inputTexts.add(text2);
 
         model.setTexts(inputTexts);
-        model.setSliderValue(25.0F);
         assertEquals(inputTexts, model.getTexts());
+
+        model.setSliderValue(25.0F);
         assertEquals(25.0F, model.getSliderValue(), delta);
 
         // IllegalArgumentException for sliderValue

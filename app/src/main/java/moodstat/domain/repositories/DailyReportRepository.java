@@ -25,7 +25,6 @@ import moodstat.database.entities.ProductivityTextEntity;
 import moodstat.database.entities.TextEntity;
 import moodstat.database.relations.DailyReportWithText;
 import moodstat.domain.model.DomainReportModel;
-import moodstat.domain.model.DomainTextModel;
 import moodstat.domain.model.EntityDomainMapper;
 
 
@@ -56,7 +55,7 @@ public class DailyReportRepository {
 
     public void saveReport(DomainReportModel domainModel,
                            Consumer<Long> callback){
-        DailyReportWithText report = EntityDomainMapper.DomainModelToEntity(domainModel);
+        DailyReportWithText report = EntityDomainMapper.domainModelToEntity(domainModel);
         executor.execute(() -> {
             long id;
 

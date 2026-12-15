@@ -37,21 +37,21 @@ public class DailyReportWithText {
     @NonNull
     @Override
     public String toString(){
-        String string = "DailyReportWithText: {dailyReport: " + dailyReport + ", ";
+        StringBuilder string = new StringBuilder("DailyReportWithText: {dailyReport: " + dailyReport + ", ");
 
-        string += "moodTexts: [";
+        string.append("moodTexts: [");
         for (MoodTextEntity text : moodTexts){
-            string += text.toString() + ", ";
+            string.append(text.toString()).append(", ");
         }
-        string += "], ";
+        string.append("], ");
 
-        string += "productivityTexts: [";
+        string.append("productivityTexts: [");
         for (ProductivityTextEntity text : productivityTexts){
-            string += text.toString() + ", ";
+            string.append(text.toString()).append(", ");
         }
-        string += "], ";
+        string.append("], ");
 
-        string += "}";
-        return string;
+        string.append("}");
+        return string.toString();
     }
 }

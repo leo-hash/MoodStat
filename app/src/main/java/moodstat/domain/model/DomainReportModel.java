@@ -1,5 +1,7 @@
 package moodstat.domain.model;
 
+import androidx.annotation.NonNull;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -49,6 +51,7 @@ public class DomainReportModel {
         this.id = id;
     }
 
+    @NonNull
     @Override
     public String toString() {
         return "DomainReportModel{" +

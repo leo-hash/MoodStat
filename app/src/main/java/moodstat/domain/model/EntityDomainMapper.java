@@ -2,8 +2,6 @@ package moodstat.domain.model;
 
 import android.util.Log;
 
-import java.time.LocalDate;
-
 import moodstat.database.entities.DailyReportEntity;
 import moodstat.database.entities.MoodTextEntity;
 import moodstat.database.entities.ProductivityTextEntity;
@@ -45,7 +43,7 @@ public class EntityDomainMapper {
     }
 
 
-    public static DailyReportWithText DomainModelToEntity(DomainReportModel model){
+    public static DailyReportWithText domainModelToEntity(DomainReportModel model){
         DailyReportWithText entity = new DailyReportWithText();
 
         entity.dailyReport = new DailyReportEntity(
