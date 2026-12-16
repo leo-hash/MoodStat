@@ -7,6 +7,7 @@ import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
 import java.time.LocalDate;
+import java.util.Objects;
 
 @Entity(
         tableName = "daily_report",
@@ -55,6 +56,18 @@ public class DailyReportEntity {
                 "productivityValue: " + productivityValue + ", " +
                 "date: " + date +
                 "}";
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        DailyReportEntity entity = (DailyReportEntity) o;
+        return id == entity.id && Float.compare(moodValue, entity.moodValue) == 0 && Float.compare(productivityValue, entity.productivityValue) == 0 && Objects.equals(date, entity.date);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, moodValue, productivityValue, date);
     }
 
     public long getId() {

@@ -7,6 +7,8 @@ import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+import java.util.Objects;
+
 @Entity(
         tableName = "mood_text",
         foreignKeys = @ForeignKey(
@@ -43,6 +45,18 @@ public class MoodTextEntity implements TextEntity {
                 "dailyReportId: " + dailyReportId + ", " +
                 "text: " + text +
                 "}";
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        MoodTextEntity text1 = (MoodTextEntity) o;
+        return id == text1.id && dailyReportId == text1.dailyReportId && Objects.equals(text, text1.text);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, dailyReportId, text);
     }
 
     public long getId() {

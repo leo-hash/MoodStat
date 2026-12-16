@@ -5,6 +5,7 @@ import androidx.annotation.NonNull;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class DomainReportModel {
     private static final float epsilon = 0.00001F;
@@ -69,9 +70,8 @@ public class DomainReportModel {
     }
 
     public void addProdTextItem(DomainTextModel newProdText){
-        moodTexts.add(newProdText);
+        prodTexts.add(newProdText);
     }
-
 
     public long getId() {
         return id;

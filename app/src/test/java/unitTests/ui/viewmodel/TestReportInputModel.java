@@ -17,12 +17,14 @@ public class TestReportInputModel {
     public ReportInputModel report;
     public TextInputModel moodInput = new TextInputModel(75.0F);
     public TextInputModel prodInput = new TextInputModel(25.0F);
-    public List<TextInputModel.InputText> moodTexts = new ArrayList<>();
-    public List<TextInputModel.InputText> prodTexts = new ArrayList<>();
+
 
 
     @Before
     public void setUp(){
+        List<TextInputModel.InputText> moodTexts = new ArrayList<>();
+        List<TextInputModel.InputText> prodTexts = new ArrayList<>();
+
         moodTexts.add(new TextInputModel.InputText(0, "moodText 1"));
         moodTexts.add(new TextInputModel.InputText(0, "moodText 2"));
         moodTexts.add(new TextInputModel.InputText(0, "moodText 3"));

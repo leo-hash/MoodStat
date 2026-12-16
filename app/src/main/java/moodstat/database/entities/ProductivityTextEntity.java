@@ -7,6 +7,8 @@ import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+import java.util.Objects;
+
 @Entity(
         tableName = "productivity_text",
         foreignKeys = @ForeignKey(
@@ -44,6 +46,17 @@ public class ProductivityTextEntity implements TextEntity {
                 "}";
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        ProductivityTextEntity that = (ProductivityTextEntity) o;
+        return id == that.id && dailyReportId == that.dailyReportId && Objects.equals(text, that.text);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, dailyReportId, text);
+    }
 
     public long getId() {
         return id;

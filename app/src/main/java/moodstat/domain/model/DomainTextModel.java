@@ -2,6 +2,8 @@ package moodstat.domain.model;
 
 import androidx.annotation.NonNull;
 
+import java.util.Objects;
+
 public class DomainTextModel {
     private long id = 0;
     private String text;
@@ -40,4 +42,15 @@ public class DomainTextModel {
                 '}';
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        DomainTextModel that = (DomainTextModel) o;
+        return id == that.id && Objects.equals(text, that.text);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, text);
+    }
 }

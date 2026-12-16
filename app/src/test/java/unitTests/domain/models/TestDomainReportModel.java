@@ -11,7 +11,7 @@ import java.util.List;
 import moodstat.domain.model.DomainReportModel;
 import moodstat.domain.model.DomainTextModel;
 
-public class TestReportModel {
+public class TestDomainReportModel {
 
     public static final double delta = 0.0001;
 
@@ -36,8 +36,14 @@ public class TestReportModel {
                 LocalDate.now(),
                 75.5F,
                 25.5F,
-                moodTexts,
-                prodTexts);
+                new ArrayList<>(List.of(
+                        new DomainTextModel(1, "MoodTest 1"),
+                        new DomainTextModel(2, "MoodTest 2")
+                )),
+                new ArrayList<>(List.of(
+                        new DomainTextModel(4, "ProdTest 1"),
+                        new DomainTextModel(10, "ProdTest 2")
+                )));
     }
 
     @Test

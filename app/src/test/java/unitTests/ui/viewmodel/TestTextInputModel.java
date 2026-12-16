@@ -5,11 +5,16 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import moodstat.ui.viewmodel.TextInputModel;
 
 
+
+
 public class TestTextInputModel {
+
+
 
     public static final double delta = 0.0001;
 
@@ -17,6 +22,10 @@ public class TestTextInputModel {
     public TextInputModel.InputText text1;
     public TextInputModel.InputText text2;
     public TextInputModel.InputText text3;
+
+    /*
+    TODO: problem with global objects -> call by reference, comparing the same object
+     */
 
     @Before
     public void setUp(){
@@ -87,7 +96,6 @@ public class TestTextInputModel {
     public void testToString(){
         model.addText(text2);
         model.addText(text3);
-
 
         String s = model.toString();
 

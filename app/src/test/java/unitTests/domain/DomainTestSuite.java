@@ -6,14 +6,14 @@ import org.junit.runners.Suite;
 
 import unitTests.domain.models.TestDomainTextModel;
 import unitTests.domain.models.TestEntityDomainMapper;
-import unitTests.domain.models.TestReportModel;
+import unitTests.domain.models.TestDomainReportModel;
 
 
 @RunWith(Suite.class)
 @Suite.SuiteClasses({
         TestDomainTextModel.class,
         TestEntityDomainMapper.class,
-        TestReportModel.class,
+        TestDomainReportModel.class,
 })
 public class DomainTestSuite {
 }
