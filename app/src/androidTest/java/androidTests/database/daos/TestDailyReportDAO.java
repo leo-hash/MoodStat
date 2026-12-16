@@ -108,11 +108,31 @@ public class TestDailyReportDAO {
 
     @Test
     public void testUpdate(){
-        fail("Not yet implemented");
+        DailyReportEntity newReport1 = new DailyReportEntity(
+                1,
+                12.5F,
+                13F,
+                LocalDate.of(2012, 6, 12));
+        reportDAO.update(newReport1);
+        assertEquals(newReport1, reportDAO.getEntryById(1));
+
+        DailyReportEntity newReport2 = new DailyReportEntity(
+                2,
+                45F,
+                99.9F,
+                LocalDate.now());
+        reportDAO.update(newReport2);
+        assertEquals(newReport2, reportDAO.getEntryById(2));
     }
 
     @Test
     public void testDelete(){
-        fail("Not yet implemented");
+        reportDAO.delete(reportList.getFirst());
+        reportList.removeFirst();
+        assertEquals(reportList, reportDAO.getAllEntries());
+
+        reportDAO.delete(reportList.getFirst());
+        reportList.removeFirst();
+        assertTrue(reportDAO.getAllEntries().isEmpty());
     }
 }
