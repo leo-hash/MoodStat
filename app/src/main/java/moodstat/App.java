@@ -2,14 +2,9 @@ package moodstat;
 
 import android.app.Application;
 
-import androidx.lifecycle.ViewModel;
-import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.ViewModelStoreOwner;
-
 import moodstat.database.AppDatabase;
 import moodstat.domain.repositories.DailyReportRepository;
-import moodstat.ui.viewmodel.DailyReportViewModel;
-import moodstat.ui.viewmodel.DailyReportViewModelFactory;
+
 
 
 /**

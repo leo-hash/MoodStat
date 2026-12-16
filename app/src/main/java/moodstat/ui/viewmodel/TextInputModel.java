@@ -7,8 +7,6 @@ import androidx.annotation.NonNull;
 import java.util.ArrayList;
 import java.util.List;
 
-import moodstat.database.entities.TextEntity;
-
 public class TextInputModel {
     private static final String TAG = "InputModel";
 
@@ -71,19 +69,19 @@ public class TextInputModel {
     @NonNull
     @Override
     public String toString() {
-        String string = "InputModel: {";
+        StringBuilder string = new StringBuilder("InputModel: {");
 
-        string += "sliderValue: " + sliderValue + ", ";
+        string.append("sliderValue: ").append(sliderValue).append(", ");
 
-        string += "texts: [";
+        string.append("texts: [");
         if (texts != null) {
             for (InputText text : texts) {
-                string += text.toString() + ", ";
+                string.append(text.toString()).append(", ");
             }
         }
-        string += "], } ";
+        string.append("], } ");
 
-        return string;
+        return string.toString();
     }
 
     public List<InputText> getTexts() {

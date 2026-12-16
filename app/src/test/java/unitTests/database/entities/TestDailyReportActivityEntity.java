@@ -36,21 +36,13 @@ public class TestDailyReportActivityEntity {
 
     @Test
     public void testConstructorExceptions(){
-        assertThrows(IllegalArgumentException.class, () -> {
-           new DailyReportEntity(-0.1F, prodValue, date);
-        });
+        assertThrows(IllegalArgumentException.class, () -> new DailyReportEntity(-0.1F, prodValue, date));
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            new DailyReportEntity(100.1F, prodValue, date);
-        });
+        assertThrows(IllegalArgumentException.class, () -> new DailyReportEntity(100.1F, prodValue, date));
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            new DailyReportEntity(moodValue, -0.1F, date);
-        });
+        assertThrows(IllegalArgumentException.class, () -> new DailyReportEntity(moodValue, -0.1F, date));
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            new DailyReportEntity(moodValue, 100.1F, date);
-        });
+        assertThrows(IllegalArgumentException.class, () -> new DailyReportEntity(moodValue, 100.1F, date));
 
         // no exceptions
         new DailyReportEntity(100F, 100F, date);
@@ -75,21 +67,13 @@ public class TestDailyReportActivityEntity {
 
     @Test
     public void testSetterExceptions(){
-        assertThrows(IllegalArgumentException.class, () -> {
-            entity.setMoodValue(-0.1F);
-        });
+        assertThrows(IllegalArgumentException.class, () -> entity.setMoodValue(-0.1F));
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            entity.setMoodValue(100.1F);
-        });
+        assertThrows(IllegalArgumentException.class, () -> entity.setMoodValue(100.1F));
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            entity.setProductivityValue(-0.1F);
-        });
+        assertThrows(IllegalArgumentException.class, () -> entity.setProductivityValue(-0.1F));
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            entity.setProductivityValue(100.1F);
-        });
+        assertThrows(IllegalArgumentException.class, () -> entity.setProductivityValue(100.1F));
 
     }
 

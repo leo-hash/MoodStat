@@ -13,7 +13,7 @@ import moodstat.database.entities.ProductivityTextEntity;
 @Dao
 public interface ProductivityTextDAO {
     @Insert
-    void insert(ProductivityTextEntity text);
+    long insert(ProductivityTextEntity text);
     @Insert
     void insertAll(List<ProductivityTextEntity> texts);
 

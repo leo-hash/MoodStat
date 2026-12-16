@@ -6,16 +6,8 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
-import java.util.function.BiFunction;
 
-import moodstat.database.entities.DailyReportEntity;
-import moodstat.database.entities.MoodTextEntity;
-import moodstat.database.entities.ProductivityTextEntity;
-import moodstat.database.entities.TextEntity;
-import moodstat.database.relations.DailyReportWithText;
 import moodstat.domain.model.DomainReportModel;
 import moodstat.domain.repositories.DailyReportRepository;
 import moodstat.ui.utils.DomainInputMapper;
@@ -31,7 +23,7 @@ public class DailyReportViewModel extends ViewModel {
     private final DailyReportRepository repo;
     private DomainReportModel report;
 
-    private MutableLiveData<ReportInputModel> inputModel;
+    private final MutableLiveData<ReportInputModel> inputModel;
     private LocalDate currentDate;
 
 

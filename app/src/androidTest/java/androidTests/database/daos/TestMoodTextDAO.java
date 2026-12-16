@@ -88,19 +88,19 @@ public class TestMoodTextDAO {
     public void testInsert(){
         // add first text with id=5
         MoodTextEntity newEntry1 = new MoodTextEntity(5, 1, "New Mood Text 1");
-        moodTextDAO.insert(newEntry1);
-        MoodTextEntity dbEntry1 = moodTextDAO.getEntryById(5);
+        long id = moodTextDAO.insert(newEntry1);
+        MoodTextEntity dbEntry1 = moodTextDAO.getEntryById(id);
 
-        assertEquals(5, dbEntry1.getId());
+        assertEquals(id, dbEntry1.getId());
         assertEquals(newEntry1.getDailyReportId(), dbEntry1.getDailyReportId());
         assertEquals(newEntry1.getText(), dbEntry1.getText());
 
         // add second text with id=0
         MoodTextEntity newEntry2 = new MoodTextEntity(0, 1, "New Mood Text 2");
-        moodTextDAO.insert(newEntry2);
-        MoodTextEntity dbEntry2 = moodTextDAO.getEntryById(6);
+        id = moodTextDAO.insert(newEntry2);
+        MoodTextEntity dbEntry2 = moodTextDAO.getEntryById(id);
 
-        assertEquals(6, dbEntry2.getId());
+        assertEquals(id, dbEntry2.getId());
         assertEquals(newEntry2.getDailyReportId(), dbEntry2.getDailyReportId());
         assertEquals(newEntry2.getText(), dbEntry2.getText());
 

@@ -14,7 +14,7 @@ import moodstat.database.entities.MoodTextEntity;
 @Dao
 public interface MoodTextDAO {
     @Insert
-    void insert(MoodTextEntity text);
+    long insert(MoodTextEntity text);
     @Insert
     void insertAll(List<MoodTextEntity> texts);
 
