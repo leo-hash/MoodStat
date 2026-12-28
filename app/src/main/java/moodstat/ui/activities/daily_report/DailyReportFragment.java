@@ -5,11 +5,15 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.moodstat.R;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 import moodstat.App;
 import moodstat.ui.viewmodels.DailyReportViewModel;
@@ -48,6 +52,7 @@ public class DailyReportFragment extends Fragment {
         App app = (App) requireActivity().getApplication();
         AppViewModelFactory factory = new AppViewModelFactory(app.getRepo());
         viewModel = new ViewModelProvider(this, factory).get(DailyReportViewModel.class);
+        viewModel.loadReport(reportId);
 
     }
 
@@ -68,6 +73,16 @@ public class DailyReportFragment extends Fragment {
             int minInputs = 3;
             createFragment("mood", minInputs);
             createFragment("prod", minInputs);
+
+            // initialize dateText
+            // TODO: change to date picker and read output
+            viewModel.getInputModel().observe(
+                    getViewLifecycleOwner(),
+                    (reportInputModel -> {
+                LocalDate date = reportInputModel.getDate();
+                TextView dateText = view.findViewById(R.id.dateText);
+                dateText.setText(date.toString());
+            }));
         }
     }
 

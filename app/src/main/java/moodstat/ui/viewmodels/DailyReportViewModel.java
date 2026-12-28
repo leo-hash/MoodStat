@@ -19,28 +19,26 @@ import moodstat.ui.utils.DomainInputMapper;
  * Instead of a normal Observable it's aware of the Life Cycle of app components.
  */
 public class DailyReportViewModel extends ViewModel {
-    private static final String TAG = DailyReportViewModel.class.getName();
+    private static final String TAG = "DailyReportViewModel";
     private final DailyReportRepository repo;
-    private DomainReportModel report;
+    private DomainReportModel report;       // TODO: remove, input model should be the only relevant one
 
     private final MutableLiveData<ReportInputModel> inputModel;
-    private LocalDate currentDate;
 
 
 
     public DailyReportViewModel(DailyReportRepository repo){
         this.repo = repo;
-        this.currentDate = LocalDate.now();
         this.inputModel = new MutableLiveData<>();
         loadReport();
     }
 
     public void loadReport(){
         Log.d(TAG, "Try to load report");
-        repo.getReport(currentDate, reportData ->{
+        repo.getReport(LocalDate.now(), reportData ->{
 
             if (reportData == null) {
-                report = new DomainReportModel(currentDate);
+                report = new DomainReportModel(LocalDate.now());
                 Log.d(TAG, "Report Empty, created new one");
 
             } else {
@@ -62,8 +60,13 @@ public class DailyReportViewModel extends ViewModel {
 
     public void loadReport(long id){
         repo.getReport(id, reportData ->{
+            if( reportData == null ){
+                Log.w(TAG, "reportData is null, created new Report");
+                this.report = new DomainReportModel(LocalDate.now());
+                return;
+            }
             report = reportData;
-            inputModel.setValue(DomainInputMapper.domainToInputModel(report));
+            inputModel.postValue(DomainInputMapper.domainToInputModel(report));
         });
     }
 
@@ -115,22 +118,8 @@ public class DailyReportViewModel extends ViewModel {
     }
 
 
-
-
-    //    ----- GETTER -----
-
-    public LocalDate getCurrentDate() {
-        return currentDate;
-    }
-
     public MutableLiveData<ReportInputModel> getInputModel() {
         return inputModel;
     }
 
-
-    //    ----- SETTER -----
-
-    public void setCurrentDate(LocalDate currentDate) {
-        this.currentDate = currentDate;
-    }
 }

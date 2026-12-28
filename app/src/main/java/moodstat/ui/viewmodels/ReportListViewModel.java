@@ -40,9 +40,7 @@ public class ReportListViewModel extends ViewModel {
                 Log.d(TAG, "reportModelList is empty, add new DailyReport");
                 reportModelList.add(new DomainReportModel(LocalDate.now()));
 
-                // TODO: remove, for test purpose only
-                reportModelList.add(new DomainReportModel(LocalDate.of(2026, 12, 12)));
-                reportModelList.add(new DomainReportModel(LocalDate.of(2026, 12, 13)));
+                Log.d(TAG, "reportModelList: " + reportModelList);
             }
 
             // TODO: if no Report for today exists, add one

@@ -9,9 +9,12 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.moodstat.R;
 
+import java.time.LocalDate;
+
 import moodstat.App;
 import moodstat.ui.components.ReportPagerAdapter;
 import moodstat.ui.viewmodels.AppViewModelFactory;
+import moodstat.ui.viewmodels.ReportInputModel;
 import moodstat.ui.viewmodels.ReportListViewModel;
 
 public class ReportListActivity extends AppCompatActivity {
@@ -37,9 +40,5 @@ public class ReportListActivity extends AppCompatActivity {
 
         // async update of dailyReport list
         viewModel.getReports().observe(this, adapter::updateData);
-
-
-
     }
-
 }
