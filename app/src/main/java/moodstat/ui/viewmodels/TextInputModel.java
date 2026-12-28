@@ -1,4 +1,4 @@
-package moodstat.ui.viewmodel;
+package moodstat.ui.viewmodels;
 
 import android.util.Log;
 

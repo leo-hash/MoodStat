@@ -11,8 +11,10 @@ navigationFragment = "2.6.0"
 navigationUi = "2.6.0"
 room = "2.8.5"
 lifecycle = "2.9.4"
+viewpager2 = "1.1.0"
 
 [libraries]
+androidx-viewpager2 = { module = "androidx.viewpager2:viewpager2", version.ref = "viewpager2" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }

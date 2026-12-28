@@ -22,9 +22,9 @@ import com.google.android.material.slider.Slider;
 import java.util.ArrayList;
 import java.util.List;
 
-import moodstat.ui.viewmodel.DailyReportViewModel;
-import moodstat.ui.viewmodel.ReportInputModel;
-import moodstat.ui.viewmodel.TextInputModel;
+import moodstat.ui.viewmodels.DailyReportViewModel;
+import moodstat.ui.viewmodels.ReportInputModel;
+import moodstat.ui.viewmodels.TextInputModel;
 import moodstat.ui.components.TextFieldFactory;
 
 /**
@@ -76,7 +76,7 @@ public class InputFragment extends Fragment {
                                             String mode) {
         InputFragment fragment = new InputFragment();
 
-        // retrieve arguments
+        // set arguments
         Bundle args = new Bundle();
         args.putString(ARG_SLIDER_LABEL, sliderLabel);
         args.putString(ARG_LIST_LABEL, listLabel);
@@ -91,13 +91,14 @@ public class InputFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) {
+            // retrieve arguments
             mSliderLabel = getArguments().getString(ARG_SLIDER_LABEL);
             mListLabel = getArguments().getString(ARG_LIST_LABEL);
             mNTextField = getArguments().getInt(ARG_N_TEXT_FIELDS);
             inputType = getArguments().getString(ARG_MODE);
         }
 
-        viewModel = new ViewModelProvider(requireActivity()).get(DailyReportViewModel.class);
+        viewModel = new ViewModelProvider(requireParentFragment()).get(DailyReportViewModel.class);
     }
 
 
@@ -150,11 +151,6 @@ public class InputFragment extends Fragment {
         }
     }
 
-//    @Override
-//    public void onPause() {
-//        super.onPause();
-//        viewModel.saveReport();
-//    }
 
     @Override
     public void onDestroyView() {

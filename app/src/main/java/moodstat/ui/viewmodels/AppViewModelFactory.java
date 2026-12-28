@@ -1,4 +1,4 @@
-package moodstat.ui.viewmodel;
+package moodstat.ui.viewmodels;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
@@ -6,10 +6,10 @@ import androidx.lifecycle.ViewModelProvider;
 
 import moodstat.domain.repositories.DailyReportRepository;
 
-public class DailyReportViewModelFactory implements ViewModelProvider.Factory {
+public class AppViewModelFactory implements ViewModelProvider.Factory {
     private final DailyReportRepository repo;
 
-    public DailyReportViewModelFactory(DailyReportRepository repo){
+    public AppViewModelFactory(DailyReportRepository repo){
         this.repo = repo;
     }
 
@@ -19,6 +19,10 @@ public class DailyReportViewModelFactory implements ViewModelProvider.Factory {
 
         if (modelClass.isAssignableFrom(DailyReportViewModel.class)) {
             return (T) new DailyReportViewModel(repo);
+        }
+
+        if (modelClass.isAssignableFrom(ReportListViewModel.class)) {
+            return (T) new ReportListViewModel(repo);
         }
 
         throw new IllegalArgumentException("Unknown ViewModel class");

@@ -1,4 +1,4 @@
-package moodstat.ui.viewmodel;
+package moodstat.ui.viewmodels;
 
 import androidx.annotation.NonNull;
 

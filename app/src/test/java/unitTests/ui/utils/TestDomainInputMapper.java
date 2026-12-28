@@ -10,8 +10,8 @@ import java.util.List;
 import moodstat.domain.model.DomainReportModel;
 import moodstat.domain.model.DomainTextModel;
 import moodstat.ui.utils.DomainInputMapper;
-import moodstat.ui.viewmodel.ReportInputModel;
-import moodstat.ui.viewmodel.TextInputModel;
+import moodstat.ui.viewmodels.ReportInputModel;
+import moodstat.ui.viewmodels.TextInputModel;
 
 public class TestDomainInputMapper {
 

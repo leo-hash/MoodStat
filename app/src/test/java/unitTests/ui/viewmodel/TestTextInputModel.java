@@ -6,7 +6,7 @@ import static org.junit.Assert.*;
 
 import java.util.ArrayList;
 
-import moodstat.ui.viewmodel.TextInputModel;
+import moodstat.ui.viewmodels.TextInputModel;
 
 
 

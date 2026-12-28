@@ -10,7 +10,7 @@ import android.widget.TextView;
 import java.util.function.Consumer;
 
 import moodstat.ui.utils.DebouncedTextWatcher;
-import moodstat.ui.viewmodel.TextInputModel;
+import moodstat.ui.viewmodels.TextInputModel;
 
 public class TextFieldFactory {
     private final Context context;

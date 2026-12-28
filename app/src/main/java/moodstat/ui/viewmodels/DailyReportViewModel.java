@@ -1,4 +1,4 @@
-package moodstat.ui.viewmodel;
+package moodstat.ui.viewmodels;
 
 import android.util.Log;
 
@@ -19,7 +19,7 @@ import moodstat.ui.utils.DomainInputMapper;
  * Instead of a normal Observable it's aware of the Life Cycle of app components.
  */
 public class DailyReportViewModel extends ViewModel {
-    private static final String TAG = "ViewModel";
+    private static final String TAG = DailyReportViewModel.class.getName();
     private final DailyReportRepository repo;
     private DomainReportModel report;
 

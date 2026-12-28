@@ -8,8 +8,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import moodstat.ui.viewmodel.ReportInputModel;
-import moodstat.ui.viewmodel.TextInputModel;
+import moodstat.ui.viewmodels.ReportInputModel;
+import moodstat.ui.viewmodels.TextInputModel;
 
 
 public class TestReportInputModel {

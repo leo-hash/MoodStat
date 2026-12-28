@@ -5,18 +5,29 @@ import java.util.List;
 
 import moodstat.domain.model.DomainReportModel;
 import moodstat.domain.model.DomainTextModel;
-import moodstat.ui.viewmodel.ReportInputModel;
-import moodstat.ui.viewmodel.TextInputModel;
+import moodstat.ui.viewmodels.ReportInputModel;
+import moodstat.ui.viewmodels.TextInputModel;
 
 public class DomainInputMapper {
+
+
+    public static List<ReportInputModel> domainToInputModel(List<DomainReportModel> domainList){
+        List<ReportInputModel> inputList = new ArrayList<>();
+
+        for (DomainReportModel domainModel: domainList) {
+            inputList.add(domainToInputModel(domainModel));
+        }
+
+        return inputList;
+    }
 
     public static ReportInputModel domainToInputModel(DomainReportModel domain){
 
         TextInputModel mood = new TextInputModel(domain.getMoodValue());
-        mood.setTexts( domainListToInputList(domain.getMoodTexts()) );
+        mood.setTexts( domainTextsToInputTexts(domain.getMoodTexts()) );
 
         TextInputModel prod = new TextInputModel(domain.getProdValue());
-        prod.setTexts( domainListToInputList(domain.getProdTexts()) );
+        prod.setTexts( domainTextsToInputTexts(domain.getProdTexts()) );
 
         return new ReportInputModel(
                 domain.getId(),
@@ -25,6 +36,18 @@ public class DomainInputMapper {
                 prod);
     }
 
+
+    public static List<DomainReportModel> inputToDomainModel(List<ReportInputModel> inputList){
+        List<DomainReportModel> domainList = new ArrayList<>();
+
+        for (ReportInputModel inputModel: inputList) {
+            domainList.add(inputToDomainModel(inputModel));
+        }
+
+        return domainList;
+    }
+
+
     public static DomainReportModel inputToDomainModel(ReportInputModel input){
         DomainReportModel domain = new DomainReportModel(
                 input.getId(),
@@ -32,13 +55,13 @@ public class DomainInputMapper {
                 input.getMoodInput().getSliderValue(),
                 input.getProdInput().getSliderValue());
 
-        domain.setMoodTexts( inputListToDomainList( input.getMoodInput().getTexts()));
-        domain.setProdTexts( inputListToDomainList( input.getProdInput().getTexts()));
+        domain.setMoodTexts( inputTextsToDomainTexts( input.getMoodInput().getTexts()));
+        domain.setProdTexts( inputTextsToDomainTexts( input.getProdInput().getTexts()));
 
         return domain;
     }
 
-    private static List<TextInputModel.InputText> domainListToInputList(List<DomainTextModel> domainTexts){
+    private static List<TextInputModel.InputText> domainTextsToInputTexts(List<DomainTextModel> domainTexts){
         List<TextInputModel.InputText> inputTexts = new ArrayList<>();
 
         for (DomainTextModel text : domainTexts) {
@@ -48,7 +71,7 @@ public class DomainInputMapper {
         return inputTexts;
     }
 
-    private static List<DomainTextModel> inputListToDomainList(List<TextInputModel.InputText> inputTexts){
+    private static List<DomainTextModel> inputTextsToDomainTexts(List<TextInputModel.InputText> inputTexts){
         List<DomainTextModel> domainTexts = new ArrayList<>();
 
         for (TextInputModel.InputText text: inputTexts) {

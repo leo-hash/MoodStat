@@ -72,6 +72,48 @@ public class DailyReportRepository {
         });
     }
 
+    public void saveAllReports(List<DomainReportModel> domainModels, Consumer<List<Long>> callback){
+        List<Long> ids = new ArrayList<>();
+
+        for (DomainReportModel model: domainModels) {
+            saveReport(model, ids::add);
+        }
+
+        callback.accept(ids);
+    }
+
+
+    // TODO: add paging, so you don't need to load all reports at once
+
+    /*
+     * maybe a bad idea to do so much in one transaction? (for loop) -> long blocking of db
+     */
+    public void getAllReports(Consumer<List<DomainReportModel>> callback){
+        executor.execute(() -> {
+            database.runInTransaction(()->{
+                List<DailyReportEntity> reports = dailyReportDAO.getAllEntries();
+                List<DomainReportModel> result = new ArrayList<>();
+
+                for (DailyReportEntity report : reports) {
+                    if(report == null){
+                        continue;
+                    }
+
+                    DailyReportWithText reportWithText = new DailyReportWithText();
+                    reportWithText.dailyReport = report;
+
+                    reportWithText.moodTexts = moodTextDAO.getEntryByReportId(report.getId());
+                    reportWithText.productivityTexts = productivityTextDAO.getEntryByReportId(report.getId());
+
+                    result.add(EntityDomainMapper.entityToDomainModel(reportWithText));
+                }
+
+                callback.accept(result);
+            });
+        });
+    }
+
+
     public void getReport(long id, Consumer<DomainReportModel> callback) {
         executor.execute(() -> {
             DailyReportWithText report = getReportWithText(
@@ -94,6 +136,8 @@ public class DailyReportRepository {
         });
     }
 
+
+
     private DailyReportWithText getReportWithText(Supplier<DailyReportEntity> query){
         return database.runInTransaction(() -> {
             DailyReportEntity report = query.get();
@@ -104,9 +148,13 @@ public class DailyReportRepository {
             }
             reportWithText.dailyReport = report;
 
+
+            // TODO: if statement really necessary? or just:
+            // reportWithText.moodTexts = moodTextDAO.getEntryByReportId(report.getId());
+
             List<MoodTextEntity> loadedMoodTexts = moodTextDAO.getEntryByReportId(report.getId());
             if (loadedMoodTexts != null){
-                reportWithText.moodTexts = moodTextDAO.getEntryByReportId(report.getId());
+                reportWithText.moodTexts = loadedMoodTexts;
             }
 
             List<ProductivityTextEntity> loadedProdText = productivityTextDAO.getEntryByReportId(report.getId());
